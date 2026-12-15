@@ -50,6 +50,7 @@ export async function POST(req) {
         provider: "google",
         googleId: payload.sub,
         picture: payload.picture,
+        pictureSource: payload.picture ? "google" : undefined,
       });
     } else {
       let changed = false;
@@ -64,8 +65,15 @@ export async function POST(req) {
         changed = true;
       }
 
-      if (payload.picture && user.picture !== payload.picture) {
+      // Keep a picture the user uploaded, and don't restore one an admin removed.
+      if (
+        payload.picture &&
+        user.pictureSource !== "upload" &&
+        !user.pictureRemoved &&
+        user.picture !== payload.picture
+      ) {
         user.picture = payload.picture;
+        user.pictureSource = "google";
         changed = true;
       }
 

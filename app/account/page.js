@@ -6,6 +6,8 @@ import styles from "./page.module.css";
 import { connectDB } from "@/lib/db";
 import { getAccountDashboard } from "@/lib/account";
 import Icon from "@/components/Icon";
+import User from "@/models/User";
+import ProfilePictureEditor from "@/components/account/ProfilePictureEditor";
 
 export const metadata = { title: "My Account — Truly Indian" };
 
@@ -15,21 +17,13 @@ export default async function AccountPage() {
 
   await connectDB();
   const dashboard = await getAccountDashboard(user);
-
-  const initials = user.name
-    ? user.name
-        .split(" ")
-        .map((w) => w[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase()
-    : "?";
+  const me = await User.findById(user.id).select("picture").lean();
 
   return (
     <div className={styles.page}>
       <div className={styles.card}>
         <div className={styles.header}>
-          <div className={styles.avatar}>{initials}</div>
+          <ProfilePictureEditor name={user.name} initialPicture={me?.picture || null} />
           <h1>{user.name || "—"}</h1>
           <p>{user.email}</p>
           <span

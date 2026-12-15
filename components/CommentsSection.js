@@ -5,6 +5,7 @@ import { useState } from "react";
 import styles from "./CommentsSection.module.css";
 import Icon from "@/components/Icon";
 import ReportButton from "@/components/ReportButton";
+import UserAvatar from "@/components/UserAvatar";
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -191,7 +192,13 @@ export default function CommentsSection({
         <ul className={styles.list}>
           {comments.map((comment) => (
             <li key={comment._id} className={styles.comment}>
-              <Avatar name={comment.user.name} />
+              {comment.user._id ? (
+                <Link href={`/travellers/${comment.user._id}`} aria-label={`${comment.user.name}'s profile`}>
+                  <UserAvatar user={comment.user} size={36} />
+                </Link>
+              ) : (
+                <UserAvatar user={comment.user} size={36} />
+              )}
 
               <div className={styles.commentBody}>
                 <div className={styles.commentMeta}>

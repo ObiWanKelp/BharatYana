@@ -5,6 +5,8 @@ import { CldUploadWidget } from "next-cloudinary";
 import IndiaMap from "@/components/map/IndiaMap";
 import { loadTopo, stateFromTopo, fitProjection, geoPath, districtLabels, districtFits } from "@/components/map/geo";
 import Icon from "@/components/Icon";
+import { geoContains } from "d3-geo";
+import { parseCoords } from "@/components/DiscoveryFields";
 import styles from "./RecommendWizard.module.css";
 
 const W = 640;
@@ -146,6 +148,7 @@ export default function RecommendWizard({ states, viewer }) {
             Click roughly where it is. For rare places, only a rough area is ever shown to others.
           </p>
           <PinMap mapSlug={mapSlug} pin={pin} onPin={setPin} areas={areas} />
+          <CoordsInput pin={pin} onPin={setPin} />
           <div className={styles.row}>
             <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>Back</button>
             <span className={styles.spacer} />
@@ -282,6 +285,47 @@ export default function RecommendWizard({ states, viewer }) {
   );
 }
 
+/** Typed or pasted "lat, lng" as an alternative to clicking the map. */
+function CoordsInput({ pin, onPin }) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+
+  function apply(value) {
+    setText(value);
+    if (!value.trim()) return setError("");
+    const c = parseCoords(value);
+    if (!c) return setError("Use the format 11.9843, 92.9511 (latitude, then longitude).");
+    if (c.lat < 6 || c.lat > 37.5 || c.lng < 68 || c.lng > 97.5) {
+      return setError("Those coordinates aren't in India. Check you copied latitude first, then longitude.");
+    }
+    setError("");
+    onPin(c);
+  }
+
+  return (
+    <div className={styles.coords}>
+      <label htmlFor="rw-coords">Or paste its coordinates</label>
+      <input
+        id="rw-coords"
+        className="form-input"
+        inputMode="decimal"
+        placeholder="e.g. 11.9843, 92.9511"
+        value={text}
+        onChange={(e) => apply(e.target.value)}
+      />
+      {error ? (
+        <p className={styles.coordsError}>{error}</p>
+      ) : (
+        <p className={styles.coordsHint}>
+          <Icon name="pin" size={13} /> Tip: in Google Maps, right-click the spot (or long-press on your phone) and
+          tap the numbers at the top to copy them.
+          {pin && text && " Pin placed."}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** State map where clicking drops a pin (lat/lng via projection.invert). */
 function PinMap({ mapSlug, pin, onPin, areas }) {
   const [geo, setGeo] = useState(null);
@@ -313,6 +357,7 @@ function PinMap({ mapSlug, pin, onPin, areas }) {
   }
 
   const pinXY = pin && projection ? projection([pin.lng, pin.lat]) : null;
+  const outside = pin && geo && !geoContains(geo.outline, [pin.lng, pin.lat]);
 
   return (
     <div className={styles.pinMap}>
@@ -344,6 +389,7 @@ function PinMap({ mapSlug, pin, onPin, areas }) {
           )}
         </svg>
       )}
+      {outside && <p className={styles.outside}>That point is outside this state. Double-check the coordinates.</p>}
     </div>
   );
 }

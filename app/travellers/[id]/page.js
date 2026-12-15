@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import { getViewer } from "@/lib/places/visibility";
+import ReportButton from "@/components/ReportButton";
 import { getTravellerProfile } from "@/lib/places/profile";
 import MiniIndiaMap from "@/components/map/MiniIndiaMap";
 import Badges from "@/components/Badges";
@@ -30,12 +31,23 @@ export default async function TravellerPage({ params }) {
     <div className={styles.page}>
       <section className={styles.top}>
         <div className={styles.who}>
-          <div className={styles.avatar}>
-            {p.picture ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.picture} alt="" referrerPolicy="no-referrer" />
+          <div className={styles.avatarCol}>
+            <div className={styles.avatar}>
+              {p.picture ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.picture} alt="" referrerPolicy="no-referrer" />
+              ) : (
+                p.name.slice(0, 1).toUpperCase()
+              )}
+            </div>
+            {isMe ? (
+              <Link href="/account" className={styles.editPic}>
+                {p.picture ? "Change picture" : "Add picture"}
+              </Link>
             ) : (
-              p.name.slice(0, 1).toUpperCase()
+              p.picture && (
+                <ReportButton targetType="avatar" targetId={p.id} isLoggedIn={Boolean(viewer.user)} />
+              )
             )}
           </div>
           <div>

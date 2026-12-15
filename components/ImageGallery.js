@@ -6,6 +6,8 @@ import styles from "./ImageGallery.module.css";
 import Icon from "@/components/Icon";
 import PhotoUploader from "@/components/PhotoUploader";
 import ReportButton from "@/components/ReportButton";
+import Link from "next/link";
+import UserAvatar from "@/components/UserAvatar";
 
 export default function ImageGallery({
   images = [],
@@ -45,6 +47,13 @@ export default function ImageGallery({
                 className={styles.image}
               />
             </div>
+
+            {images[current]?.by && (
+              <Link href={`/travellers/${images[current].by._id}`} className={styles.credit}>
+                <UserAvatar user={images[current].by} size={22} />
+                <span>{images[current].by.name}</span>
+              </Link>
+            )}
 
             {uploadEndpoint && images[current]?._id && (
               <div className={styles.reportSlot}>

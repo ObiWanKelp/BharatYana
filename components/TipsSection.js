@@ -6,6 +6,7 @@ import { CldUploadWidget } from "next-cloudinary";
 import Icon from "@/components/Icon";
 import { parseCoords } from "@/components/DiscoveryFields";
 import ReportButton from "@/components/ReportButton";
+import UserAvatar from "@/components/UserAvatar";
 import styles from "./TipsSection.module.css";
 
 function timeAgo(d) {
@@ -141,7 +142,13 @@ export default function TipsSection({ endpoint, placeName, initialTips, isLogged
           {tips.map((t) => (
             <li key={t._id} className={styles.tip}>
               <div className={styles.meta}>
-                <span className={styles.avatar}>{(t.user?.name || "T").slice(0, 1).toUpperCase()}</span>
+                {t.user?._id ? (
+                  <Link href={`/travellers/${t.user._id}`} aria-label={`${t.user.name}'s profile`}>
+                    <UserAvatar user={t.user} size={26} />
+                  </Link>
+                ) : (
+                  <UserAvatar user={t.user} size={26} />
+                )}
                 {t.user?._id ? (
                   <Link href={`/travellers/${t.user._id}`} className={styles.author}>{t.user?.name || "Traveller"}</Link>
                 ) : (

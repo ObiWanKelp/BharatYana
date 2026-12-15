@@ -49,8 +49,9 @@ export default async function AttractionPage({ params }) {
   const { slug, subId, attractionId } = await params;
 
   const place = await Place.findOne({ slug, status: "approved" })
-    .populate("subplaces.attractions.comments.user", "name")
-    .populate("subplaces.attractions.tips.user", "name")
+    .populate("subplaces.attractions.comments.user", "name picture")
+    .populate("subplaces.attractions.tips.user", "name picture")
+    .populate("subplaces.attractions.photos.uploadedBy", "name picture")
     .lean();
 
   if (!place) notFound();
@@ -102,6 +103,7 @@ export default async function AttractionPage({ params }) {
         user: {
           _id: c.user?._id?.toString() || c.user?.toString(),
           name: c.user?.name || "User",
+          picture: c.user?.picture || null,
         },
       })),
   };
@@ -113,7 +115,13 @@ export default async function AttractionPage({ params }) {
     ...(attractionRaw.photos || [])
       .filter((p) => p.status !== "pending")
       .reverse()
-      .map((p) => ({ url: p.url, _id: p._id.toString() })),
+      .map((p) => ({
+        url: p.url,
+        _id: p._id.toString(),
+        by: p.uploadedBy?._id
+          ? { _id: p.uploadedBy._id.toString(), name: p.uploadedBy.name, picture: p.uploadedBy.picture || null }
+          : null,
+      })),
   ];
 
   return (

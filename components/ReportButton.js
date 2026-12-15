@@ -37,7 +37,7 @@ export default function ReportButton({ endpoint, targetType, targetId, isLoggedI
     };
   }, [open]);
 
-  const target = targetFrom(endpoint);
+  const target = targetType === "avatar" ? {} : targetFrom(endpoint);
   if (!target || !targetId) return null;
 
   async function send() {
@@ -79,7 +79,9 @@ export default function ReportButton({ endpoint, targetType, targetId, isLoggedI
             <p className={styles.msg}>{state.done}</p>
           ) : (
             <>
-              <p className={styles.head}>What&apos;s wrong with this {targetType}?</p>
+              <p className={styles.head}>
+                What&apos;s wrong with this {targetType === "avatar" ? "profile picture" : targetType}?
+              </p>
               <div className={styles.reasons}>
                 {REASONS.map((r) => (
                   <label key={r.id} className={reason === r.id ? styles.on : undefined}>

@@ -38,6 +38,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    // "upload" when the user set their own picture; Google sign-in then
+    // leaves it alone. pictureRemoved is set when an admin removes a reported one.
+    pictureSource: { type: String, enum: ["google", "upload"] },
+    pictureRemoved: { type: Boolean, default: undefined },
     role: {
       type: String,
       enum: ["user", "admin"],

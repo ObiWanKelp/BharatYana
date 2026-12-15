@@ -73,3 +73,10 @@
   font: 500 9px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase;
   fill: var(--text-muted); opacity: 0.6; pointer-events: none;
 }
+
+.coords { margin-top: 14px; display: grid; gap: 6px; max-width: 420px; }
+.coords label { font-size: 0.85rem; font-weight: 500; color: var(--ink); }
+.coordsHint { margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+.coordsHint svg { vertical-align: -2px; }
+.coordsError { margin: 0; font-size: 0.8rem; color: #B23A2B; }
+.outside { margin: 8px 0 0; font-size: 0.82rem; color: #9A5A12; }

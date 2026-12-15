@@ -129,8 +129,8 @@ export default async function AdminPage() {
       if (!row.reasons.includes(r.reason)) row.reasons.push(r.reason);
       continue;
     }
-    const place = placeById.get(r.place.toString());
-    const sub = place?.subplaces?.find((s) => s._id.toString() === r.subplace.toString());
+    const place = r.place ? placeById.get(r.place.toString()) : null;
+    const sub = r.subplace && place?.subplaces?.find((s) => s._id.toString() === r.subplace.toString());
     const att = r.attraction && sub?.attractions?.find((a) => a._id.toString() === r.attraction.toString());
     const row = {
       id: r._id.toString(),
@@ -142,8 +142,16 @@ export default async function AdminPage() {
       url: r.snapshot?.url || "",
       author: r.snapshot?.author?.name || "Unknown",
       reporter: r.reporter?.name || "Someone",
-      where: [att?.name, sub?.name, place?.name].filter(Boolean).join(", ") || "A place",
-      href: place && sub ? `/places/${place.slug}/${sub._id}${att ? `/${att._id}` : ""}` : null,
+      where:
+        r.targetType === "avatar"
+          ? "their profile"
+          : [att?.name, sub?.name, place?.name].filter(Boolean).join(", ") || "A place",
+      href:
+        r.targetType === "avatar"
+          ? `/travellers/${r.targetId}`
+          : place && sub
+            ? `/places/${place.slug}/${sub._id}${att ? `/${att._id}` : ""}`
+            : null,
       date: new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
     };
     byTarget.set(key, row);
@@ -240,7 +248,7 @@ export default async function AdminPage() {
               <article key={r.id} className={styles.report}>
                 <div className={styles.reportMain}>
                   <p className={styles.reportMeta}>
-                    <strong>{r.type[0].toUpperCase() + r.type.slice(1)}</strong> by {r.author} in{" "}
+                    <strong>{r.type === "avatar" ? "Profile picture" : r.type[0].toUpperCase() + r.type.slice(1)}</strong> by {r.author} in{" "}
                     {r.href ? <a href={r.href} target="_blank" rel="noopener noreferrer">{r.where}</a> : r.where}
                     {" · "}
                     {r.count > 1 ? `${r.count} reports` : `reported by ${r.reporter}`} · {r.date}

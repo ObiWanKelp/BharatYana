@@ -45,9 +45,10 @@ export default async function SubplacePage({ params }) {
   const { slug, subId } = await params;
 
   const place = await Place.findOne({ slug, status: "approved" })
-    .populate("subplaces.comments.user", "name")
-    .populate("subplaces.attractions.comments.user", "name")
-    .populate("subplaces.tips.user", "name")
+    .populate("subplaces.comments.user", "name picture")
+    .populate("subplaces.attractions.comments.user", "name picture")
+    .populate("subplaces.tips.user", "name picture")
+    .populate("subplaces.photos.uploadedBy", "name picture")
     .lean();
 
   if (!place) notFound();
@@ -99,6 +100,7 @@ export default async function SubplacePage({ params }) {
         user: {
           _id: c.user?._id?.toString() || c.user?.toString(),
           name: c.user?.name || "User",
+          picture: c.user?.picture || null,
         },
       })),
   };
@@ -124,7 +126,13 @@ export default async function SubplacePage({ params }) {
     ...(raw.photos || [])
       .filter((p) => p.status !== "pending")
       .reverse()
-      .map((p) => ({ url: p.url, _id: p._id.toString() })),
+      .map((p) => ({
+        url: p.url,
+        _id: p._id.toString(),
+        by: p.uploadedBy?._id
+          ? { _id: p.uploadedBy._id.toString(), name: p.uploadedBy.name, picture: p.uploadedBy.picture || null }
+          : null,
+      })),
   ];
 
   return (

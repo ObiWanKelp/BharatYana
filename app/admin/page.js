@@ -35,6 +35,7 @@ export default async function AdminPage() {
           image: sub.image,
           description: sub.description,
           category: sub.category || "popular",
+          placeType: sub.placeType || "area",
           location: sub.location?.coordinates?.length === 2
             ? { lat: sub.location.coordinates[1], lng: sub.location.coordinates[0] }
             : null,
@@ -85,7 +86,8 @@ export default async function AdminPage() {
             placeId: place._id.toString(),
             subplaceId: sub._id.toString(),
             name: sub.name,
-            label: "City",
+            label: sub.placeType === "spot" ? "Spot" : "Area",
+            placeType: sub.placeType || "area",
             category: sub.category || "popular",
             location: loc(sub),
           },
@@ -152,7 +154,7 @@ export default async function AdminPage() {
                     <h3 className={styles.placeName}>{item.name}</h3>
                     {item.type === "subplace" ? (
                       <span className={styles.slug}>
-                        City/Area · {item.stateName}
+                        {item.placeType === "spot" ? "Spot" : "Area"} · {item.stateName}
                       </span>
                     ) : (
                       <span className={styles.slug}>
@@ -168,6 +170,7 @@ export default async function AdminPage() {
                       attractionId={item.type === "subplace" ? undefined : item._id}
                       category={item.category}
                       location={item.location}
+                      placeType={item.placeType}
                     />
                   </div>
 
@@ -233,6 +236,7 @@ export default async function AdminPage() {
                     attractionId={item.attractionId}
                     category={item.category}
                     location={item.location}
+                    placeType={item.placeType}
                   />
                 </li>
               ))}

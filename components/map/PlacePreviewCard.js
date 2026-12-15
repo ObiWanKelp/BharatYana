@@ -102,6 +102,7 @@ export default function PlacePreviewCard({ item, viewer, anchor, onOpen, onClose
         <h3 className={styles.name}>{item.name}</h3>
         <p className={styles.where}>
           {item.kind === "city" ? item.stateName : `${item.cityName}, ${item.stateName}`}
+          {item.placeType === "spot" && item.tipPins?.length > 0 && ` · ${item.tipPins.length} pinned tip${item.tipPins.length > 1 ? "s" : ""}`}
         </p>
         {item.description && <p className={styles.desc}>{item.description}</p>}
         <div className={styles.meta}>

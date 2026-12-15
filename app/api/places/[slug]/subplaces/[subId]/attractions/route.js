@@ -77,6 +77,13 @@ export async function POST(request, { params }) {
     );
   }
 
+  if (subplace.placeType === "spot") {
+    return NextResponse.json(
+      { message: "This is a single spot, so places can't be added inside it. Share a tip instead." },
+      { status: 400 },
+    );
+  }
+
   if (!canSeeItem(subplace, await getViewer())) {
     return NextResponse.json({ message: "City/area not found." }, { status: 404 });
   }

@@ -1,6 +1,6 @@
 import { invalidateMapCache } from "@/lib/places/mapData";
 // POST /api/admin/places/:id/discovery
-// Body: { subplaceId, attractionId?, category?, lat?, lng? }
+// Body: { subplaceId, attractionId?, category?, placeType?, lat?, lng? }
 // Admins set or correct a city's / attraction's category and map location.
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
@@ -37,6 +37,15 @@ export async function POST(req, { params }) {
     return Response.json({ message: "Not found" }, { status: 404 });
   }
 
+  if (attractionId && parsed.value.placeType === "area") {
+    return Response.json({ message: "Places inside an area are always spots." }, { status: 400 });
+  }
+  if (!attractionId && parsed.value.placeType === "spot" && item.attractions?.some((a) => a.status !== "rejected")) {
+    return Response.json(
+      { message: "This area already has places in it, so it can't become a spot." },
+      { status: 400 },
+    );
+  }
   applyDiscovery(item, parsed.value);
   await place.save();
   invalidateMapCache();
@@ -44,6 +53,7 @@ export async function POST(req, { params }) {
   return Response.json({
     message: "Saved",
     category: item.category,
+    placeType: attractionId ? "spot" : item.placeType,
     location: item.location
       ? { lat: item.location.coordinates[1], lng: item.location.coordinates[0] }
       : null,

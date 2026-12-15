@@ -11,3 +11,6 @@
 .rare.on { border-color: var(--rare); background: var(--rare-soft); }
 .note { font-size: 0.78rem; color: var(--rare); }
 @media (max-width: 560px) { .options { grid-template-columns: 1fr; } }
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.typeOn { border-color: var(--ink); background: var(--surface-2); }
+@media (max-width: 560px) { .types { grid-template-columns: 1fr; } }

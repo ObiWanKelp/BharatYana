@@ -12,7 +12,8 @@ import ImageGallery from "@/components/ImageGallery";
 import AddAttractionForm from "@/components/AddAttractionForm";
 import AttractionCarousel from "@/components/AttractionCarousel";
 import RareLocked from "@/components/rare/RareLocked";
-import { getViewer, canSeeItem } from "@/lib/places/visibility";
+import { getViewer, canSeeItem, serializeTips } from "@/lib/places/visibility";
+import TipsSection from "@/components/TipsSection";
 import styles from "./page.module.css";
 import Icon from "@/components/Icon";
 
@@ -43,6 +44,7 @@ export default async function SubplacePage({ params }) {
   const place = await Place.findOne({ slug, status: "approved" })
     .populate("subplaces.comments.user", "name")
     .populate("subplaces.attractions.comments.user", "name")
+    .populate("subplaces.tips.user", "name")
     .lean();
 
   if (!place) notFound();
@@ -215,34 +217,45 @@ export default async function SubplacePage({ params }) {
           </div>
 
           {/* ── Places to Visit (attractions) ── */}
-          <section className={styles.attractionsSection}>
-            <h2 className={styles.attractionsTitle}>
-              Places to Visit in {sub.name}
-            </h2>
+          {raw.placeType === "spot" ? (
+            <TipsSection
+              endpoint={`/api/places/${slug}/subplaces/${sub._id}/tips`}
+              placeName={sub.name}
+              initialTips={serializeTips(raw)}
+              isLoggedIn={isLoggedIn}
+              currentUserId={user?.id || null}
+              isAdmin={viewer.isAdmin}
+            />
+          ) : (
+            <section className={styles.attractionsSection}>
+              <h2 className={styles.attractionsTitle}>
+                Places to Visit in {sub.name}
+              </h2>
 
-            {attractions.length === 0 ? (
-              <div className="empty-state">
-                <h3>No places to visit yet</h3>
-                <p>
-                  Know an amazing spot in {sub.name}? Recommend it below and
-                  help future travellers discover it.
-                </p>
-              </div>
-            ) : (
-              <AttractionCarousel
-                attractions={attractions}
+              {attractions.length === 0 ? (
+                <div className="empty-state">
+                  <h3>No places to visit yet</h3>
+                  <p>
+                    Know an amazing spot in {sub.name}? Recommend it below and
+                    help future travellers discover it.
+                  </p>
+                </div>
+              ) : (
+                <AttractionCarousel
+                  attractions={attractions}
+                  slug={slug}
+                  subId={sub._id}
+                />
+              )}
+
+              <AddAttractionForm
                 slug={slug}
                 subId={sub._id}
+                subplaceName={sub.name}
+                isLoggedIn={isLoggedIn}
               />
-            )}
-
-            <AddAttractionForm
-              slug={slug}
-              subId={sub._id}
-              subplaceName={sub.name}
-              isLoggedIn={isLoggedIn}
-            />
-          </section>
+            </section>
+          )}
 
           {/* ── Comments ── */}
           <div className={styles.commentsSection}>

@@ -151,6 +151,19 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
       });
   }, [projection, data]);
 
+  // Pinned tips appear once you zoom in, so the overview stays clean.
+  const tipPins = useMemo(() => {
+    if (!projection || t.k < 2.5) return [];
+    return items.flatMap((it) =>
+      it.locked
+        ? []
+        : (it.tipPins || []).map((p) => {
+            const [x, y] = projection([p.lng, p.lat]);
+            return { ...p, x, y, itemId: it.id, place: it.name };
+          }),
+    );
+  }, [items, projection, t.k]);
+
   const activeItem = active && (data?.items || []).find((i) => i.id === active);
   const activePlaced = active && placed.find((p) => p.id === active);
 
@@ -209,6 +222,22 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
                       </text>
                     </g>
                   ))}
+
+                {/* Pinned tips (zoomed in only) */}
+                {tipPins.map((p) => (
+                  <g
+                    key={p.id}
+                    transform={`translate(${p.x},${p.y}) scale(${1 / k})`}
+                    className={styles.tipPin}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActive(p.itemId);
+                    }}
+                  >
+                    <rect x={-4} y={-4} width={8} height={8} rx={1.5} transform="rotate(45)" />
+                    <title>{`Tip at ${p.place}: ${p.text}`}</title>
+                  </g>
+                ))}
 
                 {/* Places */}
                 {placed
@@ -314,7 +343,7 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
                     <span className={styles.rowMeta}>
                       {it.locked
                         ? `Unlock with ${viewer?.required ?? 3} approved contributions`
-                        : [it.kind === "city" ? "City" : it.cityName, it.avgRating > 0 ? `★ ${it.avgRating.toFixed(1)}` : null, !it.location ? "not on map yet" : null]
+                        : [it.kind === "city" ? (it.placeType === "spot" ? "Spot" : "Area") : it.cityName, it.avgRating > 0 ? `★ ${it.avgRating.toFixed(1)}` : null, !it.location ? "not on map yet" : null]
                             .filter(Boolean)
                             .join(" · ")}
                     </span>

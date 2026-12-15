@@ -9,15 +9,16 @@ import Icon from "@/components/Icon";
  * Location is typed as "lat, lng" (what Google Maps copies when you
  * right-click a spot).
  */
-export default function DiscoveryEditor({ placeId, subplaceId, attractionId, category, location }) {
+export default function DiscoveryEditor({ placeId, subplaceId, attractionId, category, location, placeType }) {
   const router = useRouter();
   const [cat, setCat] = useState(category || "popular");
+  const [type, setType] = useState(placeType || "area");
   const [coords, setCoords] = useState(location ? `${location.lat}, ${location.lng}` : "");
   const [state, setState] = useState({ saving: false, msg: "", error: "" });
 
   async function save(e) {
     e.preventDefault();
-    const body = { subplaceId, attractionId, category: cat };
+    const body = { subplaceId, attractionId, category: cat, ...(!attractionId && { placeType: type }) };
     if (coords.trim()) {
       const m = coords.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
       if (!m) {
@@ -50,6 +51,12 @@ export default function DiscoveryEditor({ placeId, subplaceId, attractionId, cat
           <option value="underrated">Underrated</option>
           <option value="rare">Rare</option>
         </select>
+        {!attractionId && (
+          <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Area or spot">
+            <option value="area">Area (can contain places)</option>
+            <option value="spot">Spot (tips only)</option>
+          </select>
+        )}
         <input
           value={coords}
           onChange={(e) => setCoords(e.target.value)}

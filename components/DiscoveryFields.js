@@ -13,10 +13,36 @@ export function parseCoords(text) {
   return m ? { lat: Number(m[1]), lng: Number(m[2]) } : null;
 }
 
+const TYPES = [
+  { id: "area", label: "An area", hint: "City, town, village, region, valley or island. Others can add places inside it." },
+  { id: "spot", label: "A single spot", hint: "Beach, cafe, temple, viewpoint, fort or shop. Others can share tips about it." },
+];
+
 /** Category picker + optional location, shared by the recommendation forms. */
-export default function DiscoveryFields({ category, onCategory, coords, onCoords, disabled }) {
+export default function DiscoveryFields({ category, onCategory, coords, onCoords, disabled, placeType, onPlaceType }) {
   return (
     <>
+      {onPlaceType && (
+        <div className="form-group">
+          <label>Is it an area or a single spot?</label>
+          <div className={styles.types} role="radiogroup">
+            {TYPES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="radio"
+                aria-checked={placeType === t.id}
+                className={`${styles.opt} ${placeType === t.id ? styles.typeOn : ""}`}
+                onClick={() => onPlaceType(t.id)}
+                disabled={disabled}
+              >
+                <strong>{t.label}</strong>
+                <span>{t.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="form-group">
         <label>What kind of place is it?</label>
         <div className={styles.options} role="radiogroup">

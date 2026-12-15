@@ -181,3 +181,7 @@
   .stats, .desc { display: none; }
   .legend { display: none; }
 }
+
+.tipPin { cursor: pointer; animation: fade 300ms var(--ease-out) both; }
+.tipPin rect { fill: var(--surface); stroke: var(--accent); stroke-width: 1.6; }
+.tipPin:hover rect { fill: var(--accent); }

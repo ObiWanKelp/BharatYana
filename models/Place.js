@@ -49,10 +49,15 @@ const pointSchema = new mongoose.Schema(
   { _id: false },
 );
 
+// A practical tip about a spot ("best view is from the north rocks"), with an
+// optional photo and an optional pin. Pins inherit the spot's visibility: a
+// locked rare spot never exposes its tips.
 const tipSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     text: { type: String, required: true, trim: true, maxlength: 500 },
+    photo: String,
+    location: { type: pointSchema, default: undefined },
   },
   { timestamps: true },
 );
@@ -120,6 +125,10 @@ const attractionSchema = new mongoose.Schema(
 const subPlaceSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
+    // "area": a city, town or region that can contain places (attractions).
+    // "spot": a single place such as a cafe, beach or temple. Spots can't
+    // contain places; people share tips about them instead.
+    placeType: { type: String, enum: ["area", "spot"], default: "area" },
     image: String,
     description: String,
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },

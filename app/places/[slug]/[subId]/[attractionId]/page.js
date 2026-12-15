@@ -9,7 +9,8 @@ import SubplaceActions from "@/components/SubplaceActions";
 import CommentsSection from "@/components/CommentsSection";
 import ImageGallery from "@/components/ImageGallery";
 import RareLocked from "@/components/rare/RareLocked";
-import { getViewer, canSeeItem } from "@/lib/places/visibility";
+import { getViewer, canSeeItem, serializeTips } from "@/lib/places/visibility";
+import TipsSection from "@/components/TipsSection";
 import styles from "./page.module.css";
 import Icon from "@/components/Icon";
 
@@ -46,6 +47,7 @@ export default async function AttractionPage({ params }) {
 
   const place = await Place.findOne({ slug, status: "approved" })
     .populate("subplaces.attractions.comments.user", "name")
+    .populate("subplaces.attractions.tips.user", "name")
     .lean();
 
   if (!place) notFound();
@@ -216,6 +218,15 @@ export default async function AttractionPage({ params }) {
           </div>
 
           {/* ── Comments ── */}
+          <TipsSection
+            endpoint={`/api/places/${slug}/subplaces/${subId}/attractions/${attraction._id}/tips`}
+            placeName={attraction.name}
+            initialTips={serializeTips(attractionRaw)}
+            isLoggedIn={isLoggedIn}
+            currentUserId={user?.id || null}
+            isAdmin={viewer.isAdmin}
+          />
+
           <div className={styles.commentsSection}>
             <CommentsSection
               slug={slug}

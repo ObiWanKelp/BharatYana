@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import styles from "./CommentsSection.module.css";
+import Icon from "@/components/Icon";
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -167,7 +168,7 @@ export default function CommentsSection({
         </form>
       ) : (
         <div className={styles.loginPrompt}>
-          <span className={styles.loginIcon}>💬</span>
+          <span className={styles.loginIcon}><Icon name="comment" size={20} /></span>
 
           <span>
             <a href="/login" className={styles.loginLink}>

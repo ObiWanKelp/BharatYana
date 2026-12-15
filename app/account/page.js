@@ -5,6 +5,7 @@ import LogoutButton from "@/components/LogoutButton";
 import styles from "./page.module.css";
 import { connectDB } from "@/lib/db";
 import { getAccountDashboard } from "@/lib/account";
+import Icon from "@/components/Icon";
 
 export const metadata = { title: "My Account — Truly Indian" };
 
@@ -46,27 +47,27 @@ export default async function AccountPage() {
           <h2>Activity</h2>
           <div className={styles.activityGrid}>
             <div className={styles.activityCard}>
-              <span>❤️</span>
+              <span><Icon name="heart" size={20} /></span>
               <strong>{dashboard.activity.saved}</strong>
               <small>Saved</small>
             </div>
             <div className={styles.activityCard}>
-              <span>✈️</span>
+              <span><Icon name="visited" size={20} /></span>
               <strong>{dashboard.activity.visited}</strong>
               <small>Visited</small>
             </div>
             <div className={styles.activityCard}>
-              <span>⭐</span>
+              <span><Icon name="star" size={20} /></span>
               <strong>{dashboard.activity.ratings}</strong>
               <small>Ratings</small>
             </div>
             <div className={styles.activityCard}>
-              <span>📝</span>
+              <span><Icon name="note" size={20} /></span>
               <strong>{dashboard.activity.recommendations}</strong>
               <small>Recommendations</small>
             </div>
             <div className={styles.activityCard}>
-              <span>💬</span>
+              <span><Icon name="comment" size={20} /></span>
               <strong>{dashboard.activity.comments}</strong>
               <small>Comments</small>
             </div>
@@ -140,7 +141,7 @@ export default async function AccountPage() {
                     </p>
                   </div>
                   <span className={styles.statusBadge}>
-                    ⭐ {place.avgRating?.toFixed(1) ?? "—"}
+                    ★ {place.avgRating?.toFixed(1) ?? "—"}
                   </span>
                 </Link>
               ))}
@@ -204,7 +205,7 @@ export default async function AccountPage() {
                     </p>
                   </div>
                   <span className={styles.statusBadge}>
-                    {"⭐".repeat(rating.stars)}
+                    {"★".repeat(rating.stars)}
                   </span>
                 </Link>
               ))}

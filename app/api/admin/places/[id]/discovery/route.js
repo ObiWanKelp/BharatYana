@@ -1,3 +1,4 @@
+import { invalidateMapCache } from "@/lib/places/mapData";
 // POST /api/admin/places/:id/discovery
 // Body: { subplaceId, attractionId?, category?, lat?, lng? }
 // Admins set or correct a city's / attraction's category and map location.
@@ -38,6 +39,7 @@ export async function POST(req, { params }) {
 
   applyDiscovery(item, parsed.value);
   await place.save();
+  invalidateMapCache();
 
   return Response.json({
     message: "Saved",

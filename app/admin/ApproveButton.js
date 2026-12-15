@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Icon from "@/components/Icon";
 
 export default function ApproveButton({ placeId, subplaceId }) {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function ApproveButton({ placeId, subplaceId }) {
   if (done)
     return (
       <span style={{ fontSize: "0.8rem", color: "var(--success)" }}>
-        ✓ Approved
+        <Icon name="check" size={14} /> Approved
       </span>
     );
 

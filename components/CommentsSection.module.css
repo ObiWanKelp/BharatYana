@@ -157,7 +157,7 @@
   align-items: center;
   gap: 0.5rem;
   background: #f8f7f4;
-  border: 1px dashed #d8d3ca;
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0.9rem 1.1rem;
   font-size: 0.88rem;

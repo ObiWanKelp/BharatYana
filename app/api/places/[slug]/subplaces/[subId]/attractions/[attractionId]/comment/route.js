@@ -2,6 +2,7 @@
 
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
+import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { getCurrentUser } from "@/lib/getCurrentUser";
@@ -16,10 +17,13 @@ export async function POST(request, { params }) {
     );
   }
 
+  const limited = await rateLimit(request, "comment", LIMITS.comment(user.id));
+  if (limited) return limited;
+
   const { slug, subId, attractionId } = await params;
 
   const body = await request.json().catch(() => ({}));
-  const text = body.text?.trim();
+  const text = (typeof body.text === "string" ? body.text : "").trim();
 
   if (!text) {
     return NextResponse.json(
@@ -106,6 +110,9 @@ export async function DELETE(request, { params }) {
       { status: 401 },
     );
   }
+
+  const limited = await rateLimit(request, "interaction", LIMITS.interaction(user.id));
+  if (limited) return limited;
 
   const { slug, subId, attractionId } = await params;
 

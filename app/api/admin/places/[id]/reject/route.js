@@ -1,3 +1,4 @@
+import { invalidateMapCache } from "@/lib/places/mapData";
 import { connectDB } from "@/lib/db";
 import { requireAdmin } from "@/lib/getCurrentUser";
 import Place from "@/models/Place";
@@ -31,6 +32,7 @@ export async function POST(request, { params }) {
 
     subplace.status = "rejected";
     await place.save();
+  invalidateMapCache();
     return Response.json({ message: "Subplace rejected successfully" });
   } catch (err) {
     return Response.json({ message: "Internal server error" }, { status: 500 });

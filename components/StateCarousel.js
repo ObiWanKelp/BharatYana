@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useEffect } from "react";
+import Icon from "@/components/Icon";
 import Image from "next/image";
 import styles from "./StateCarousel.module.css";
 
@@ -107,12 +108,12 @@ export default function StateCarousel({ places, onStateSelect, activeState }) {
                     className={styles.image}
                   />
                 ) : (
-                  <div className={styles.placeholder}>🇮🇳</div>
+                  <div className={styles.placeholder}><Icon name="compass" size={30} strokeWidth={1.2} /></div>
                 )}
                 <span className={styles.name}>{place.name}</span>
                 {activeState === place.name && (
                   <span className={styles.activeTick} aria-hidden>
-                    ✓
+                    <Icon name="check" size={14} />
                   </span>
                 )}
               </div>

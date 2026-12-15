@@ -4,6 +4,7 @@ import Link from "next/link";
 import styles from "./AddRecommendationForm.module.css";
 import { CldUploadWidget } from "next-cloudinary";
 import DiscoveryFields, { parseCoords } from "./DiscoveryFields";
+import Icon from "@/components/Icon";
 
 const EMPTY = { name: "", image: "", description: "", category: "popular", coords: "" };
 
@@ -81,7 +82,7 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
               setError("");
             }}
           >
-            {open ? "✕ Close" : "+ Add Recommendation"}
+            {open ? "Close" : "Add a recommendation"}
           </button>
         ) : (
           <span /> /* nudge rendered below */
@@ -91,7 +92,7 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
       {/* Not logged in */}
       {!isLoggedIn && (
         <div className={styles.loginNudge}>
-          <span>🔒</span>
+          <span><Icon name="lock" size={18} /></span>
           <span>
             <Link href="/login">Log in</Link> or{" "}
             <Link href="/register">register</Link> to recommend a destination
@@ -105,7 +106,7 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
         <div className={styles.formPanel}>
           <div className={styles.formHeader}>
             <span>New Recommendation</span>
-            <span className={styles.statePill}>📍 {placeName}</span>
+            <span className={styles.statePill}><Icon name="pin" size={14} /> {placeName}</span>
           </div>
 
           <div className={styles.formBody}>
@@ -171,19 +172,21 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
                                 open();
                               }}
                             >
-                              ✏ Change Image
+                              Change image
                             </button>
 
                             <div className={styles.uploadSuccess}>
-                              ✓ Image uploaded
+                              Image uploaded
                             </div>
                           </div>
                         ) : (
                           <>
-                            <div className={styles.uploadIcon}>📷</div>
-                            <h4>Upload Destination Image</h4>
-                            <p>Drag & drop or click to browse</p>
-                            <span>JPG • PNG • WEBP</span>
+                            <div className={styles.uploadIcon}><Icon name="camera" size={26} strokeWidth={1.4} /></div>
+                            <div>
+                              <h4>Add a photo</h4>
+                              <p>Click to upload from your device</p>
+                            </div>
+                            <span>JPG, PNG or WEBP</span>
                           </>
                         )}
                       </div>

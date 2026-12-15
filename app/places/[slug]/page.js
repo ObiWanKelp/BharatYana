@@ -7,6 +7,7 @@ import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import RatingWidget from "@/components/RatingWidget";
 import AddRecommendationForm from "@/components/AddRecommendationForm";
 import styles from "./page.module.css";
+import Icon from "@/components/Icon";
 
 export const revalidate = 30;
 
@@ -63,7 +64,7 @@ export default async function PlacePage({ params }) {
             className={styles.heroImage}
           />
         ) : (
-          <div className={styles.heroPlaceholder}>🇮🇳</div>
+          <div className={styles.heroPlaceholder}><Icon name="compass" size={34} strokeWidth={1.2} /></div>
         )}
         <div className={styles.heroOverlay} />
         <div className={styles.heroContent}>
@@ -107,7 +108,7 @@ export default async function PlacePage({ params }) {
                           className={styles.subImage}
                         />
                       ) : (
-                        <div className={styles.subPlaceholder}>📍</div>
+                        <div className={styles.subPlaceholder}><Icon name="pin" size={34} strokeWidth={1.3} /></div>
                       )}
                     </div>
 

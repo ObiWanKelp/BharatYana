@@ -2,6 +2,7 @@
 
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
+import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { getCurrentUser } from "@/lib/getCurrentUser";
@@ -15,6 +16,9 @@ export async function POST(request, { params }) {
       { status: 401 },
     );
   }
+
+  const limited = await rateLimit(request, "interaction", LIMITS.interaction(user.id));
+  if (limited) return limited;
 
   const { slug, subId, attractionId } = await params;
 

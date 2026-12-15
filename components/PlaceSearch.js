@@ -5,6 +5,7 @@ import Image from "next/image";
 import StateCarousel from "./StateCarousel";
 import styles from "./PlaceSearch.module.css";
 import cardStyles from "./PlaceCard.module.css";
+import Icon from "@/components/Icon";
 
 // places shape: [{ _id, name, slug, image, description, subplaces: [{ _id, name, description }] }]
 export default function PlaceSearch({ places }) {
@@ -56,7 +57,7 @@ export default function PlaceSearch({ places }) {
       <div className={styles.searchSection}>
         <div className={styles.searchWrap}>
           <span className={styles.icon} aria-hidden>
-            🔍
+            <Icon name="search" size={18} />
           </span>
           <input
             type="search"
@@ -72,7 +73,7 @@ export default function PlaceSearch({ places }) {
               onClick={() => setQuery("")}
               aria-label="Clear search"
             >
-              ✕
+              <Icon name="close" size={14} />
             </button>
           )}
         </div>
@@ -92,7 +93,7 @@ export default function PlaceSearch({ places }) {
                     onClick={() => setActiveState("")}
                     aria-label={`Remove ${activeState} filter`}
                   >
-                    ✕
+                    <Icon name="close" size={14} />
                   </button>
                 </span>
               )}
@@ -104,7 +105,7 @@ export default function PlaceSearch({ places }) {
                     onClick={() => setQuery("")}
                     aria-label="Remove search filter"
                   >
-                    ✕
+                    <Icon name="close" size={14} />
                   </button>
                 </span>
               )}
@@ -186,7 +187,7 @@ function ResultCard({ place, matchedSubs, query }) {
             className={styles.image}
           />
         ) : (
-          <div className={cardStyles.placeholder}>🇮🇳</div>
+          <div className={cardStyles.placeholder}><Icon name="compass" size={30} strokeWidth={1.2} /></div>
         )}
       </div>
 
@@ -210,7 +211,7 @@ function ResultCard({ place, matchedSubs, query }) {
           >
             {matchedSubs.map((s) => (
               <span key={s._id} className={styles.matchTag}>
-                📍 <Highlight text={s.name} query={query} />
+                <Icon name="pin" size={14} /> <Highlight text={s.name} query={query} />
               </span>
             ))}
           </div>

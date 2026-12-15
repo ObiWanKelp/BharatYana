@@ -1,23 +1,26 @@
+import { invalidateMapCache } from "@/lib/places/mapData";
+import mongoose from "mongoose";
 // app/api/admin/places/[id]/reject-attraction/route.js
 
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
-import { getCurrentUser } from "@/lib/getCurrentUser";
+import { requireAdmin } from "@/lib/getCurrentUser";
 
 export async function POST(request, { params }) {
-  const user = await getCurrentUser();
-
-  if (!user || user.role !== "admin") {
-    return NextResponse.json({ message: "Not authorized." }, { status: 403 });
-  }
+  const authError = await requireAdmin();
+  if (authError) return authError;
 
   const { id } = await params;
 
   const body = await request.json().catch(() => ({}));
   const { subplaceId, attractionId } = body;
 
-  if (!subplaceId || !attractionId) {
+  if (
+    !mongoose.Types.ObjectId.isValid(id) ||
+    !mongoose.Types.ObjectId.isValid(subplaceId) ||
+    !mongoose.Types.ObjectId.isValid(attractionId)
+  ) {
     return NextResponse.json(
       {
         message: "subplaceId and attractionId are required.",
@@ -61,6 +64,7 @@ export async function POST(request, { params }) {
   attraction.status = "rejected";
 
   await place.save();
+  invalidateMapCache();
 
   return NextResponse.json({
     message: "Attraction rejected.",

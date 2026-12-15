@@ -8,6 +8,7 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/lib/auth";
+import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 
 // Constant-time dummy bcrypt hash used to prevent user enumeration
 // via timing attacks when a user doesn't exist or has no local password.
@@ -15,10 +16,17 @@ const DUMMY_HASH =
   "$2a$10$46YN/tjarx48eg0mxCTEM.BdTNm0V47WxFTGN2/Xw2grRGbImJ8ry";
 
 export async function POST(req) {
-  await connectDB();
-  const { email, password } = await req.json();
+  const body = await req.json().catch(() => ({}));
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = typeof body.password === "string" ? body.password : "";
 
-  if (!email || !password) {
+  // Per-IP and per-account limits slow down password guessing.
+  const limited = await rateLimit(req, "login", LIMITS.login(email));
+  if (limited) return limited;
+
+  await connectDB();
+
+  if (!email || !password || password.length > 128) {
     return Response.json({ message: "Missing fields" }, { status: 400 });
   }
 
@@ -46,7 +54,7 @@ export async function POST(req) {
   cookieStore.set(SESSION_COOKIE, token, sessionCookieOptions);
 
   return Response.json({
-    message: "Login successful 🚀",
+    message: "Login successful",
     user: { name: user.name, email: user.email, role: user.role },
   });
 }

@@ -14,6 +14,7 @@ import AttractionCarousel from "@/components/AttractionCarousel";
 import RareLocked from "@/components/rare/RareLocked";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import styles from "./page.module.css";
+import Icon from "@/components/Icon";
 
 export const revalidate = 0;
 
@@ -104,9 +105,14 @@ export default async function SubplacePage({ params }) {
 
   // Prepare images array — structured for future multi-photo support
   // Shape: { url: string, uploadedBy?: string, createdAt?: string }
-  const images = sub.image
-    ? [{ url: sub.image, uploadedBy: null, createdAt: null }]
-    : [];
+  // Cover image first, then community photos (newest first).
+  const images = [
+    ...(sub.image ? [{ url: sub.image }] : []),
+    ...(raw.photos || [])
+      .slice()
+      .reverse()
+      .map((p) => ({ url: p.url })),
+  ];
 
   return (
     <div className={styles.page}>
@@ -140,13 +146,18 @@ export default async function SubplacePage({ params }) {
         <div className={styles.container}>
           {/* ── Gallery ── */}
           <section className={styles.gallerySection}>
-            <ImageGallery images={images} name={sub.name} />
+            <ImageGallery
+              images={images}
+              name={sub.name}
+              isLoggedIn={isLoggedIn}
+              uploadEndpoint={`/api/places/${slug}/subplaces/${sub._id}/photos`}
+            />
           </section>
 
           {/* ── Stats strip ── */}
           <div className={styles.statsStrip}>
             <div className={styles.statItem}>
-              <span className={styles.statEmoji}>⭐</span>
+              <span className={styles.statEmoji}><Icon name="star" size={22} /></span>
               <div className={styles.statInfo}>
                 <span className={styles.statBig}>
                   {sub.avgRating > 0 ? sub.avgRating.toFixed(1) : "—"}
@@ -158,7 +169,7 @@ export default async function SubplacePage({ params }) {
             </div>
             <div className={styles.statDivider} />
             <div className={styles.statItem}>
-              <span className={styles.statEmoji}>❤️</span>
+              <span className={styles.statEmoji}><Icon name="heart" size={22} /></span>
               <div className={styles.statInfo}>
                 <span className={styles.statBig}>{sub.totalFavourites}</span>
                 <span className={styles.statSub}>saved</span>
@@ -166,7 +177,7 @@ export default async function SubplacePage({ params }) {
             </div>
             <div className={styles.statDivider} />
             <div className={styles.statItem}>
-              <span className={styles.statEmoji}>✈️</span>
+              <span className={styles.statEmoji}><Icon name="visited" size={22} /></span>
               <div className={styles.statInfo}>
                 <span className={styles.statBig}>{sub.totalVisits}</span>
                 <span className={styles.statSub}>visited</span>

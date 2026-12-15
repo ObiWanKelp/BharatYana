@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Icon from "@/components/Icon";
 
 export default function RejectAttractionButton({
   placeId,
@@ -50,7 +51,7 @@ export default function RejectAttractionButton({
   if (done) {
     return (
       <span style={{ fontSize: "0.8rem", color: "var(--error)" }}>
-        ✕ Rejected
+        <Icon name="close" size={14} /> Rejected
       </span>
     );
   }

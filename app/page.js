@@ -38,7 +38,12 @@ export default async function HomePage() {
     <>
       <Suspense>
         <HomeExplorer
-          initial={{ states: overview.states, places: overview.places, viewer: publicViewer(viewer) }}
+          initial={{
+            states: overview.states,
+            places: overview.places,
+            markers: overview.markers,
+            viewer: publicViewer(viewer),
+          }}
         />
       </Suspense>
 

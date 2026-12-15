@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./DiscoveryEditor.module.css";
+import Icon from "@/components/Icon";
 
 /**
  * Lets an admin set a city's / attraction's category and map location.
@@ -61,7 +62,7 @@ export default function DiscoveryEditor({ placeId, subplaceId, attractionId, cat
         </button>
       </div>
       {cat === "rare" && !coords.trim() && <p className={styles.hint}>Rare places need a location to appear as a hidden area on the map.</p>}
-      {state.msg && <p className={styles.ok}>✓ {state.msg}</p>}
+      {state.msg && <p className={styles.ok}><Icon name="check" size={13} /> {state.msg}</p>}
       {state.error && <p className={styles.err}>{state.error}</p>}
     </form>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Icon from "@/components/Icon";
 
 export default function ApproveAttractionButton({
   placeId,
@@ -50,7 +51,7 @@ export default function ApproveAttractionButton({
   if (done) {
     return (
       <span style={{ fontSize: "0.8rem", color: "var(--success)" }}>
-        ✓ Approved
+        <Icon name="check" size={14} /> Approved
       </span>
     );
   }

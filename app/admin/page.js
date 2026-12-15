@@ -2,20 +2,21 @@ import { redirect } from "next/navigation";
 import Image from "next/image";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
-import { getCurrentUser } from "@/lib/getCurrentUser";
+import { getCurrentUser, isAdmin } from "@/lib/getCurrentUser";
 import ApproveButton from "./ApproveButton";
 import RejectButton from "./RejectButton";
 import ApproveAttractionButton from "./ApproveAttractionButton";
 import RejectAttractionButton from "./RejectAttractionButton";
 import DiscoveryEditor from "./DiscoveryEditor";
 import styles from "./page.module.css";
+import Icon from "@/components/Icon";
 
 export const metadata = { title: "Admin Panel — Truly Indian" };
 export const revalidate = 0; // always fresh
 
 export default async function AdminPage() {
   const user = await getCurrentUser();
-  if (!user || user.role !== "admin") redirect("/");
+  if (!(await isAdmin(user))) redirect("/");
 
   await connectDB();
 
@@ -122,7 +123,7 @@ export default async function AdminPage() {
 
       {groups.length === 0 ? (
         <div className="empty-state">
-          <p>Everything has been reviewed! 🎉</p>
+          <p>Everything has been reviewed.</p>
         </div>
       ) : (
         groups.map((group) => (
@@ -142,7 +143,7 @@ export default async function AdminPage() {
                       />
                     ) : (
                       <div className={styles.placeholder}>
-                        {item.type === "subplace" ? "🗺️" : "📍"}
+                        <Icon name={item.type === "subplace" ? "compass" : "pin"} size={34} strokeWidth={1.3} />
                       </div>
                     )}
                   </div>

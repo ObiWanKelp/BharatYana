@@ -11,6 +11,7 @@ import ImageGallery from "@/components/ImageGallery";
 import RareLocked from "@/components/rare/RareLocked";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import styles from "./page.module.css";
+import Icon from "@/components/Icon";
 
 export const revalidate = 0;
 
@@ -98,15 +99,14 @@ export default async function AttractionPage({ params }) {
   };
 
   // Prepare images array — structured for future multi-photo support
-  const images = attraction.image
-    ? [
-        {
-          url: attraction.image,
-          uploadedBy: null,
-          createdAt: null,
-        },
-      ]
-    : [];
+  // Cover image first, then community photos (newest first).
+  const images = [
+    ...(attraction.image ? [{ url: attraction.image }] : []),
+    ...(attractionRaw.photos || [])
+      .slice()
+      .reverse()
+      .map((p) => ({ url: p.url })),
+  ];
 
   return (
     <div className={styles.page}>
@@ -143,15 +143,15 @@ export default async function AttractionPage({ params }) {
             <ImageGallery
               images={images}
               name={attraction.name}
-              attractionId={attraction._id}
               isLoggedIn={isLoggedIn}
+              uploadEndpoint={`/api/places/${slug}/subplaces/${subId}/attractions/${attraction._id}/photos`}
             />
           </section>
 
           {/* ── Stats strip ── */}
           <div className={styles.statsStrip}>
             <div className={styles.statItem}>
-              <span className={styles.statEmoji}>⭐</span>
+              <span className={styles.statEmoji}><Icon name="star" size={22} /></span>
               <div className={styles.statInfo}>
                 <span className={styles.statBig}>
                   {attraction.avgRating > 0
@@ -166,7 +166,7 @@ export default async function AttractionPage({ params }) {
             </div>
             <div className={styles.statDivider} />
             <div className={styles.statItem}>
-              <span className={styles.statEmoji}>❤️</span>
+              <span className={styles.statEmoji}><Icon name="heart" size={22} /></span>
               <div className={styles.statInfo}>
                 <span className={styles.statBig}>
                   {attraction.totalFavourites}
@@ -176,7 +176,7 @@ export default async function AttractionPage({ params }) {
             </div>
             <div className={styles.statDivider} />
             <div className={styles.statItem}>
-              <span className={styles.statEmoji}>✈️</span>
+              <span className={styles.statEmoji}><Icon name="visited" size={22} /></span>
               <div className={styles.statInfo}>
                 <span className={styles.statBig}>{attraction.totalVisits}</span>
                 <span className={styles.statSub}>visited</span>

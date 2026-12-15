@@ -1,18 +1,62 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import polylabel from "polylabel";
 import { loadTopo, statesFromTopo, fitProjection, geoPath } from "./geo";
 import styles from "./IndiaMap.module.css";
 
 const W = 800;
 const H = 900;
 const COLOURS = ["var(--map-1)", "var(--map-2)", "var(--map-3)", "var(--map-4)"];
-// Short labels so the faint names fit inside the shapes.
-const SHORT = {
-  "andaman-and-nicobar-islands": "Andaman & Nicobar",
-  "dadra-and-nagar-haveli-and-daman-and-diu": "DNH & DD",
-  "jammu-and-kashmir": "J & K",
-  "arunachal-pradesh": "Arunachal",
+// Labels: the full name when it fits inside the state, otherwise the official
+// two-letter abbreviation; tiny UTs get a dot with the abbreviation beside it.
+const LABEL = {
+  "jammu-and-kashmir": "Jammu & Kashmir",
+  "andaman-and-nicobar-islands": "Andaman & Nicobar Islands",
+  "dadra-and-nagar-haveli-and-daman-and-diu": "Dadra & Nagar Haveli and Daman & Diu",
 };
+const ABBR = {
+  "andaman-and-nicobar-islands": "AN", "andhra-pradesh": "AP", "arunachal-pradesh": "AR", assam: "AS",
+  bihar: "BR", chandigarh: "CH", chhattisgarh: "CG", "dadra-and-nagar-haveli-and-daman-and-diu": "DD",
+  delhi: "DL", goa: "GA", gujarat: "GJ", haryana: "HR", "himachal-pradesh": "HP", "jammu-and-kashmir": "JK",
+  jharkhand: "JH", karnataka: "KA", kerala: "KL", ladakh: "LA", lakshadweep: "LD", "madhya-pradesh": "MP",
+  maharashtra: "MH", manipur: "MN", meghalaya: "ML", mizoram: "MZ", nagaland: "NL", odisha: "OD",
+  puducherry: "PY", punjab: "PB", rajasthan: "RJ", sikkim: "SK", "tamil-nadu": "TN", telangana: "TS",
+  tripura: "TR", "uttar-pradesh": "UP", uttarakhand: "UK", "west-bengal": "WB",
+};
+const FONT = 10; // label font size in map units
+const CHAR_W = 0.62; // average uppercase glyph width as a share of font size (with letter-spacing)
+
+/** Best interior point of the largest polygon, in projected coordinates. */
+function labelPoint(feature, projection) {
+  const g = feature.geometry;
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+  let best = null;
+  for (const poly of polys) {
+    const rings = poly.map((ring) => ring.map((c) => projection(c)));
+    const p = polylabel(rings, 0.5);
+    if (!best || p.distance > best.distance) best = p;
+  }
+  return best ? { x: best[0], y: best[1], r: best.distance } : null;
+}
+
+/** Choose full name, abbreviation, or an outside label for a state. */
+function chooseLabel(slug, name, pt) {
+  const full = (LABEL[slug] || name).toUpperCase();
+  const fits = (text) => (text.length * FONT * CHAR_W) / 2 <= pt.r * 1.05 && FONT * 0.6 <= pt.r;
+  if (fits(full)) return { text: full, mode: "inside" };
+  // Two-line split for long two-word names (e.g. "MADHYA PRADESH").
+  const words = full.split(" ");
+  if (words.length >= 2) {
+    const mid = Math.ceil(words.length / 2);
+    const l1 = words.slice(0, mid).join(" ");
+    const l2 = words.slice(mid).join(" ");
+    const w = Math.max(l1.length, l2.length) * FONT * CHAR_W;
+    if (w / 2 <= pt.r * 1.05 && FONT * 1.2 <= pt.r) return { lines: [l1, l2], mode: "inside" };
+  }
+  const abbr = ABBR[slug] || full.slice(0, 2);
+  if (pt.r >= FONT * 0.75) return { text: abbr, mode: "inside" };
+  return { text: abbr, mode: "outside" };
+}
 
 /**
  * The homepage India map.
@@ -23,7 +67,7 @@ const SHORT = {
  *  selected: mapSlug of the open state (it stays highlighted behind the overlay)
  *  onSelect(mapSlug)
  */
-export default function IndiaMap({ states, filter, selected, onSelect }) {
+export default function IndiaMap({ states, markers = [], filter, selected, onSelect }) {
   const [fc, setFc] = useState(null);
   const [hover, setHover] = useState(null); // { slug, x, y }
   const wrapRef = useRef(null);
@@ -36,15 +80,30 @@ export default function IndiaMap({ states, filter, selected, onSelect }) {
     };
   }, []);
 
+  const projection = useMemo(() => (fc ? fitProjection(fc, W, H, 12) : null), [fc]);
+
+  const placed = useMemo(() => {
+    if (!projection) return [];
+    return markers
+      .filter((m) => filter === "all" || m.category === filter)
+      .map((m) => {
+        const [x, y] = projection([m.lng, m.lat]);
+        return { ...m, x, y };
+      });
+  }, [markers, projection, filter]);
+
   const shapes = useMemo(() => {
     if (!fc) return [];
-    const projection = fitProjection(fc, W, H, 12);
     const path = geoPath(projection);
     return fc.features.map((f) => {
       const area = path.area(f);
       const [cx, cy] = path.centroid(f);
       const [[x0, y0], [x1, y1]] = path.bounds(f);
+      const pt = labelPoint(f, projection) || { x: cx, y: cy, r: 0 };
+      const label = chooseLabel(f.properties.slug, f.properties.name, pt);
       return {
+        pt,
+        label,
         x0,
         x1,
         ymid: (y0 + y1) / 2,
@@ -55,10 +114,10 @@ export default function IndiaMap({ states, filter, selected, onSelect }) {
         cx,
         cy,
         area,
-        tiny: area < 60, // Delhi, Chandigarh, Puducherry, Lakshadweep, ...
+        tiny: area < 60 || label.mode === "outside", // Delhi, Chandigarh, Puducherry, Lakshadweep, ...
       };
     });
-  }, [fc]);
+  }, [fc, projection]);
 
   const countFor = (slug) => {
     const s = states?.[slug]?.stats;
@@ -136,19 +195,50 @@ export default function IndiaMap({ states, filter, selected, onSelect }) {
             .filter((s) => s.tiny)
             .map((s) => (
               <g key={`dot-${s.slug}`} className={styles.utDot} onClick={() => onSelect(s.slug)} onPointerMove={(e) => e.pointerType === "mouse" && move(e, s.slug)}>
-                <circle cx={s.cx} cy={s.cy} r={12} fill="transparent" />
-                <circle cx={s.cx} cy={s.cy} r={hover?.slug === s.slug ? 6 : 4.5} className={styles.utDotMark} />
+                <circle cx={s.pt.x} cy={s.pt.y} r={12} fill="transparent" />
+                <circle cx={s.pt.x} cy={s.pt.y} r={hover?.slug === s.slug ? 6 : 4.5} className={styles.utDotMark} />
               </g>
             ))}
 
-          {/* Faint labels for the larger states */}
-          {shapes
-            .filter((s) => s.area > 1800)
-            .map((s) => (
-              <text key={`l-${s.slug}`} x={s.cx} y={s.cy} className={styles.label} textAnchor="middle" dominantBaseline="middle">
-                {(SHORT[s.slug] || s.name).toUpperCase()}
+          {/* Place markers */}
+          {placed.map((m) => (
+            <circle
+              key={m.id}
+              cx={m.x}
+              cy={m.y}
+              r={m.kind === "city" ? 4 : 3}
+              className={`${styles.placeDot} ${styles[`pd_${m.category}`]}`}
+              onClick={() => onSelect(m.mapSlug)}
+            >
+              <title>{m.name}</title>
+            </circle>
+          ))}
+
+          {/* Every state and UT is labelled; small ones use their abbreviation */}
+          {shapes.map((s) => {
+            const { label, pt } = s;
+            if (label.mode === "outside" || s.tiny) {
+              const { x, y } = pt;
+              return (
+                <text key={`l-${s.slug}`} x={x + 8} y={y} className={`${styles.label} ${styles.labelOut}`} dominantBaseline="middle">
+                  {label.text}
+                </text>
+              );
+            }
+            if (label.lines) {
+              return (
+                <text key={`l-${s.slug}`} x={pt.x} y={pt.y} className={styles.label} textAnchor="middle">
+                  <tspan x={pt.x} dy="-0.15em">{label.lines[0]}</tspan>
+                  <tspan x={pt.x} dy="1.15em">{label.lines[1]}</tspan>
+                </text>
+              );
+            }
+            return (
+              <text key={`l-${s.slug}`} x={pt.x} y={pt.y} className={styles.label} textAnchor="middle" dominantBaseline="middle">
+                {label.text}
               </text>
-            ))}
+            );
+          })}
         </g>
       </svg>
 

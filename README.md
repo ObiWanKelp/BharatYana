@@ -60,3 +60,11 @@ MONGO_URI=mongodb://localhost:27017/truly-indian-dev node scripts/seed-local.mjs
 ```
 
 The seed script refuses to run against anything other than localhost.
+
+## Security
+
+- **Rate limiting** (`lib/security/rateLimit.js`): stored in MongoDB (a `ratelimits` collection with a TTL index), so it works across Vercel instances with no extra service. Limits cover login (per IP and per account), registration, Google sign-in, comments, ratings/visits/saves, submissions, photo uploads and the public map API.
+- **Cross-site request protection**: `middleware.js` rejects state-changing API requests from other origins and non-JSON bodies, on top of the `SameSite=Lax` session cookie.
+- **Headers**: CSP, HSTS, frame blocking and related headers are set in `next.config.mjs`. If you add a new third-party script, image host or iframe, add it to the CSP there.
+- **Images**: only URLs from this project's Cloudinary account are accepted (`lib/security/images.js`).
+- **Admin**: admin rights are re-checked in the database on every admin action.

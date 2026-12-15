@@ -2,9 +2,11 @@
 
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
+import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { parseDiscoveryInput, applyDiscovery } from "@/lib/places/input";
+import { isAllowedImageUrl, optimiseImageUrl } from "@/lib/security/images";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 
 export async function POST(request, { params }) {
@@ -17,13 +19,16 @@ export async function POST(request, { params }) {
     );
   }
 
+  const limited = await rateLimit(request, "submission", LIMITS.submission(user.id));
+  if (limited) return limited;
+
   const { slug, subId } = await params;
 
   const body = await request.json().catch(() => ({}));
 
-  const name = body.name?.trim();
-  const description = body.description?.trim() || "";
-  const image = body.image?.trim() || "";
+  const name = (typeof body.name === "string" ? body.name : "").trim();
+  const description = (typeof body.description === "string" ? body.description : "").trim() || "";
+  const image = (typeof body.image === "string" ? body.image : "").trim() || "";
 
   if (!name || name.length < 2 || name.length > 100) {
     return NextResponse.json(
@@ -41,6 +46,10 @@ export async function POST(request, { params }) {
       },
       { status: 400 },
     );
+  }
+
+  if (image && !isAllowedImageUrl(image)) {
+    return NextResponse.json({ message: "Please upload the image with the uploader." }, { status: 400 });
   }
 
   const discovery = parseDiscoveryInput(body);
@@ -75,7 +84,7 @@ export async function POST(request, { params }) {
   subplace.attractions.push({
     name,
     description,
-    image: image || undefined,
+    image: image ? optimiseImageUrl(image) : undefined,
     createdBy: user.id,
     status: "pending",
   });
@@ -87,7 +96,7 @@ export async function POST(request, { params }) {
 
   return NextResponse.json(
     {
-      message: "Place to visit submitted for approval ⏳",
+      message: "Place to visit submitted for approval",
       attraction: {
         _id: attraction._id.toString(),
         name: attraction.name,

@@ -1,0 +1,36 @@
+.box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: box-shadow 300ms var(--ease-out);
+}
+.open { box-shadow: var(--shadow-card); }
+.bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; }
+.icon {
+  width: 34px; height: 34px; border-radius: 10px; flex: none;
+  display: grid; place-items: center; background: var(--surface-2); color: var(--ink);
+}
+.text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.title { font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+.sub { font-size: 0.78rem; color: var(--text-muted); }
+.action {
+  flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: 500 0.82rem var(--font-body); padding: 0.45rem 0.95rem; border-radius: 999px; cursor: pointer;
+  transition: background 160ms, border-color 160ms;
+}
+.action:hover { background: var(--surface-2); border-color: var(--sand-dark); color: var(--ink); }
+
+/* Grows from 0 to its content height when a photo is chosen. */
+.expand { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--ease-out); }
+.open .expand { grid-template-rows: 1fr; }
+.expandInner { overflow: hidden; }
+.open .expandInner { padding: 4px 14px 14px; }
+.preview {
+  display: block; width: 100%; max-height: 460px; object-fit: cover;
+  border-radius: 10px; background: var(--surface-2);
+  animation: fadeUp 420ms var(--ease-out) both;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.row { display: flex; gap: 10px; margin-top: 12px; }
+.error { color: var(--error); font-size: 0.82rem; margin-top: 10px; }

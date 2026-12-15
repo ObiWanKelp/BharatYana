@@ -1,3 +1,4 @@
+import { invalidateMapCache } from "@/lib/places/mapData";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
@@ -33,6 +34,7 @@ export async function POST(req, { params }) {
 
   subplace.status = "approved";
   await place.save();
+  invalidateMapCache();
 
-  return Response.json({ message: "Subplace approved ✅" });
+  return Response.json({ message: "Subplace approved" });
 }

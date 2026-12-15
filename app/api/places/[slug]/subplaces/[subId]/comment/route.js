@@ -1,5 +1,6 @@
 // app/api/places/[slug]/subplaces/[subId]/comment/route.js
 import { connectDB } from "@/lib/db";
+import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { getCurrentUser } from "@/lib/getCurrentUser";
@@ -16,6 +17,9 @@ export async function POST(req, { params }) {
     );
   }
 
+  const limited = await rateLimit(req, "comment", LIMITS.comment(user.id));
+  if (limited) return limited;
+
   const { slug, subId } = await params;
 
   if (!mongoose.Types.ObjectId.isValid(subId)) {
@@ -23,7 +27,7 @@ export async function POST(req, { params }) {
   }
 
   const { text } = await req.json();
-  const trimmed = text?.trim();
+  const trimmed = typeof text === "string" ? text.trim() : "";
 
   if (!trimmed) {
     return Response.json(
@@ -60,7 +64,7 @@ export async function POST(req, { params }) {
   const newComment = sub.comments[sub.comments.length - 1];
 
   return Response.json({
-    message: "Comment posted ✅",
+    message: "Comment posted",
     comment: {
       _id: newComment._id.toString(),
       text: newComment.text,
@@ -77,6 +81,9 @@ export async function DELETE(req, { params }) {
   if (!user) {
     return Response.json({ message: "Login required" }, { status: 401 });
   }
+
+  const limited = await rateLimit(req, "interaction", LIMITS.interaction(user.id));
+  if (limited) return limited;
 
   const { slug, subId } = await params;
   const { commentId } = await req.json();

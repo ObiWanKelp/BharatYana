@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { CldUploadWidget } from "next-cloudinary";
 import DiscoveryFields, { parseCoords } from "./DiscoveryFields";
 import styles from "./AddAttractionForm.module.css";
+import Icon from "@/components/Icon";
 
 export default function AddAttractionForm({
   slug,
@@ -81,7 +82,7 @@ export default function AddAttractionForm({
   if (!isLoggedIn) {
     return (
       <div className={styles.loginPrompt}>
-        <span className={styles.loginIcon}>📍</span>
+        <span className={styles.loginIcon}><Icon name="pin" size={20} /></span>
         <span>
           <Link href="/login" className={styles.loginLink}>
             Log in
@@ -159,7 +160,7 @@ export default function AddAttractionForm({
               onClick={() => openWidget()}
               disabled={submitting}
             >
-              {image ? "✓ Photo added. Change photo" : "Upload a photo"}
+              {image ? "Photo added. Change photo" : "Upload a photo"}
             </button>
           )}
         </CldUploadWidget>

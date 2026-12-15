@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import styles from "./SubplaceActions.module.css";
+import Icon from "@/components/Icon";
 
 export default function SubplaceActions({
   slug,
@@ -105,7 +106,7 @@ export default function SubplaceActions({
         disabled={!isLoggedIn || visitPending}
         title={!isLoggedIn ? "Log in to mark as visited" : undefined}
       >
-        <span className={styles.btnIcon}>{visited ? "✈️" : "🗺️"}</span>
+        <span className={styles.btnIcon}><Icon name={visited ? "visited" : "compass"} size={18} /></span>
 
         <span className={styles.btnLabel}>
           {visited ? "Visited" : "Mark as Visited"}
@@ -123,7 +124,7 @@ export default function SubplaceActions({
         disabled={!isLoggedIn || favPending}
         title={!isLoggedIn ? "Log in to favourite" : undefined}
       >
-        <span className={styles.btnIcon}>{favourited ? "❤️" : "🤍"}</span>
+        <span className={styles.btnIcon}><Icon name="heart" size={18} filled={favourited} /></span>
 
         <span className={styles.btnLabel}>
           {favourited ? "Favourited" : "Favourite"}

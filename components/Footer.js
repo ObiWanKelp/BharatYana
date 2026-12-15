@@ -25,7 +25,7 @@ export default function Footer() {
         <span>
           © {new Date().getFullYear()} TrulyIndian. All rights reserved.
         </span>
-        <span>Made with ♥ for Incredible India</span>
+        <span>Made for Incredible India</span>
       </div>
     </footer>
   );

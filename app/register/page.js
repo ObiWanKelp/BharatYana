@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "../auth.module.css";
 import { GoogleLogin } from "@react-oauth/google";
+import Icon from "@/components/Icon";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function RegisterPage() {
     <div className={styles.page}>
       <div className={styles.card}>
         <div className={styles.header}>
-          <div className={styles.icon}>🌺</div>
+          <div className={styles.icon}><Icon name="compass" size={30} strokeWidth={1.4} /></div>
           <h1>Join the community</h1>
           <p>Create your Truly Indian account</p>
         </div>

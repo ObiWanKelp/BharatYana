@@ -148,7 +148,7 @@
 }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
 .stats div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
-.stats strong { display: block; font: 400 22px var(--font-display); color: var(--ink); }
+.stats strong { display: block; font: 600 22px var(--font-display); color: var(--ink); }
 .stats span { font-size: 11.5px; color: var(--text-muted); }
 
 .list { list-style: none; overflow-y: auto; flex: 1; min-height: 0; margin: 4px -10px 0; padding: 0 4px; }

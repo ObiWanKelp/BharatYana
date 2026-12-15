@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./PlaceCard.module.css";
+import Icon from "@/components/Icon";
 
 export default function PlaceCard({ place, priority = false }) {
   return (
@@ -15,7 +16,7 @@ export default function PlaceCard({ place, priority = false }) {
             className={styles.image}
           />
         ) : (
-          <div className={styles.placeholder}>🇮🇳</div>
+          <div className={styles.placeholder}><Icon name="compass" size={30} strokeWidth={1.2} /></div>
         )}
       </div>
 

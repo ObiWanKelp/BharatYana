@@ -3,12 +3,14 @@
 import { useState } from "react";
 import Image from "next/image";
 import styles from "./ImageGallery.module.css";
+import Icon from "@/components/Icon";
+import PhotoUploader from "@/components/PhotoUploader";
 
 export default function ImageGallery({
   images = [],
   name = "",
-  attractionId,
   isLoggedIn,
+  uploadEndpoint,
 }) {
   const [current, setCurrent] = useState(0);
 
@@ -106,45 +108,15 @@ export default function ImageGallery({
           </>
         ) : (
           <div className={styles.emptySlide}>
-            <span className={styles.emptyIcon}>🏔️</span>
+            <span className={styles.emptyIcon}><Icon name="mountain" size={36} strokeWidth={1.3} /></span>
             <span className={styles.emptyText}>No photos yet</span>
           </div>
         )}
       </div>
 
-      <button
-        type="button"
-        className={styles.addPhotosBtn}
-        disabled
-        data-attraction-id={attractionId || undefined}
-        data-logged-in={isLoggedIn || undefined}
-      >
-        <span className={styles.addIcon}>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="3" y="3" width="18" height="18" rx="3" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <path d="M21 15l-5-5L5 21" />
-            <path d="M14 10l2 2" />
-          </svg>
-        </span>
-
-        <div className={styles.addText}>
-          <span className={styles.addTitle}>Add your photos</span>
-
-          <span className={styles.addSub}>Help others discover this place</span>
-        </div>
-
-        <span className={styles.addBadge}>Coming soon</span>
-      </button>
+      {uploadEndpoint && (
+        <PhotoUploader endpoint={uploadEndpoint} isLoggedIn={isLoggedIn} placeName={name} />
+      )}
     </div>
   );
 }

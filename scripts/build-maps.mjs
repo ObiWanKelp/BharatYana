@@ -44,8 +44,8 @@ const statesJson = await run(
   `-i in.json -target states ` +
     `-each "name=st_nm, slug=st_nm.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''), code=st_code" ` +
     `-filter-fields name,slug,code ` +
-    `-simplify 1.6% keep-shapes ` +
-    `-o format=topojson quantization=1e4 precision=0.001 out.json`,
+    `-simplify 20% keep-shapes ` +
+    `-o format=topojson quantization=1e5 out.json`,
   input,
 );
 fs.writeFileSync(path.join(outDir, "india-states.json"), statesJson);

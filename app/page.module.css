@@ -8,5 +8,5 @@
   margin: 0 auto 8px;
   padding: 0 1.25rem;
 }
-.browseHead h2 { font-weight: 300; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.browseHead h2 { font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.2rem); }
 .browseHead p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }

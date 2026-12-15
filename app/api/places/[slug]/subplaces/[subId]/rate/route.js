@@ -1,5 +1,6 @@
 // app/api/places/[slug]/subplaces/[subId]/rate/route.js
 import { connectDB } from "@/lib/db";
+import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { getCurrentUser } from "@/lib/getCurrentUser";
@@ -15,6 +16,9 @@ export async function POST(req, { params }) {
       { status: 401 },
     );
   }
+
+  const limited = await rateLimit(req, "interaction", LIMITS.interaction(user.id));
+  if (limited) return limited;
 
   const { stars } = await req.json();
   const numStars = Number(stars);
@@ -55,7 +59,7 @@ export async function POST(req, { params }) {
   await place.save();
 
   return Response.json({
-    message: "Rating saved ⭐",
+    message: "Rating saved",
     avgRating: sub.avgRating,
     totalRatings: sub.totalRatings,
   });

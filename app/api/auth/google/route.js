@@ -7,14 +7,18 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/lib/auth";
+import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export async function POST(req) {
+  const limited = await rateLimit(req, "google", LIMITS.google());
+  if (limited) return limited;
+
   await connectDB();
 
   try {
-    const { credential } = await req.json();
+    const { credential } = await req.json().catch(() => ({}));
 
     if (!credential) {
       return Response.json(
@@ -76,7 +80,7 @@ export async function POST(req) {
     cookieStore.set(SESSION_COOKIE, token, sessionCookieOptions);
 
     return Response.json({
-      message: "Google login successful 🚀",
+      message: "Google login successful",
       user: {
         name: user.name,
         email: user.email,

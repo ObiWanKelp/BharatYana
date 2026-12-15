@@ -25,7 +25,7 @@ export default function HomeExplorer({ initial }) {
   const [filter, setFilter] = useState("all");
   const selected = params.get("state");
 
-  const { states, places, viewer } = initial;
+  const { states, places, markers = [], viewer } = initial;
 
   // If we pushed the ?state= entry ourselves, closing goes back so the
   // browser's back button and the close button agree.
@@ -95,7 +95,7 @@ export default function HomeExplorer({ initial }) {
           )}
         </div>
         <div className={styles.mapCol}>
-          <IndiaMap states={states} filter={filter} selected={selected} onSelect={openState} />
+          <IndiaMap states={states} markers={markers} filter={filter} selected={selected} onSelect={openState} />
           <p className={styles.credit}>Boundaries as officially depicted by the Government of India. Data: DataMeet.</p>
         </div>
       </section>

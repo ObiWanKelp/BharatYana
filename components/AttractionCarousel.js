@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./AttractionCarousel.module.css";
+import Icon from "@/components/Icon";
 
 export default function AttractionCarousel({ attractions = [], slug, subId }) {
   const [current, setCurrent] = useState(0);
@@ -47,7 +48,7 @@ export default function AttractionCarousel({ attractions = [], slug, subId }) {
             className={styles.previewImage}
           />
         ) : (
-          <div className={styles.previewPlaceholder}>📍</div>
+          <div className={styles.previewPlaceholder}><Icon name="pin" size={34} strokeWidth={1.3} /></div>
         )}
       </Link>
     );
@@ -80,7 +81,7 @@ export default function AttractionCarousel({ attractions = [], slug, subId }) {
                 className={styles.image}
               />
             ) : (
-              <div className={styles.placeholder}>📍</div>
+              <div className={styles.placeholder}><Icon name="pin" size={30} strokeWidth={1.3} /></div>
             )}
           </div>
 
@@ -90,7 +91,7 @@ export default function AttractionCarousel({ attractions = [], slug, subId }) {
             {currentCard.description && <p>{currentCard.description}</p>}
 
             <span>
-              ⭐{" "}
+              ★{" "}
               {currentCard.avgRating > 0
                 ? currentCard.avgRating.toFixed(1)
                 : "—"}{" "}

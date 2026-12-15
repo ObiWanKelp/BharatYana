@@ -2,10 +2,17 @@
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { hashPassword } from "@/lib/auth";
+import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 
 export async function POST(req) {
+  const limited = await rateLimit(req, "register", LIMITS.register());
+  if (limited) return limited;
+
   await connectDB();
-  const { name, email, password } = await req.json();
+  const body = await req.json().catch(() => ({}));
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!name || !email || !password) {
@@ -16,6 +23,13 @@ export async function POST(req) {
       { message: "Invalid email address." },
       { status: 400 },
     );
+  }
+  if (name.length > 100 || email.length > 254) {
+    return Response.json({ message: "Name or email is too long." }, { status: 400 });
+  }
+  // bcrypt only uses the first 72 bytes; cap length to avoid slow-hash abuse.
+  if (password.length > 128) {
+    return Response.json({ message: "Password must be at most 128 characters" }, { status: 400 });
   }
   if (password.length < 8) {
     return Response.json(
@@ -36,5 +50,5 @@ export async function POST(req) {
 
   await User.create({ name, email: email.toLowerCase(), password: hashed });
 
-  return Response.json({ message: "User registered ✅" });
+  return Response.json({ message: "User registered" });
 }

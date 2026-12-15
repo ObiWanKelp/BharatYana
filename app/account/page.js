@@ -41,6 +41,14 @@ export default async function AccountPage() {
           >
             {user.role || "user"}
           </span>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 16, flexWrap: "wrap" }}>
+            <Link href={`/travellers/${user.id}`} className="btn btn-secondary">
+              View your traveller profile
+            </Link>
+            <Link href="/recommend" className="btn btn-primary">
+              Recommend a place
+            </Link>
+          </div>
         </div>
 
         <div className={styles.activitySection}>

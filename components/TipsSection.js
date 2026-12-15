@@ -141,7 +141,11 @@ export default function TipsSection({ endpoint, placeName, initialTips, isLogged
             <li key={t._id} className={styles.tip}>
               <div className={styles.meta}>
                 <span className={styles.avatar}>{(t.user?.name || "T").slice(0, 1).toUpperCase()}</span>
-                <span className={styles.author}>{t.user?.name || "Traveller"}</span>
+                {t.user?._id ? (
+                  <Link href={`/travellers/${t.user._id}`} className={styles.author}>{t.user?.name || "Traveller"}</Link>
+                ) : (
+                  <span className={styles.author}>Traveller</span>
+                )}
                 <span className={styles.dot}>·</span>
                 <span>{timeAgo(t.createdAt)}</span>
                 {t.location && (

@@ -1,0 +1,15 @@
+.grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.badge {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--bg); opacity: 0.75;
+}
+.earned { opacity: 1; background: var(--surface); box-shadow: var(--shadow-card); }
+.icon {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--text-muted); margin-bottom: 4px;
+}
+.earned .icon { background: var(--popular-soft); color: var(--accent); }
+.title { font-weight: 600; font-size: 0.88rem; }
+.desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.35; }
+.bar { height: 4px; border-radius: 2px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }

@@ -1,0 +1,7 @@
+.svg { width: 100%; height: auto; display: block; }
+.off { fill: var(--surface-2); stroke: var(--bg); stroke-width: 1; }
+.on {
+  fill: var(--accent); stroke: var(--bg); stroke-width: 1;
+  animation: fillIn 600ms var(--ease-out) both;
+}
+@keyframes fillIn { from { fill: var(--surface-2); } to { fill: var(--accent); } }

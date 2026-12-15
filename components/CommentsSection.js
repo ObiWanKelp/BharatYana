@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useState } from "react";
 import styles from "./CommentsSection.module.css";
@@ -194,7 +195,13 @@ export default function CommentsSection({
               <div className={styles.commentBody}>
                 <div className={styles.commentMeta}>
                   <span className={styles.commentAuthor}>
-                    {comment.user.name}
+                    {comment.user._id ? (
+                      <Link href={`/travellers/${comment.user._id}`} style={{ color: "inherit" }}>
+                        {comment.user.name}
+                      </Link>
+                    ) : (
+                      comment.user.name
+                    )}
                   </span>
 
                   <span className={styles.commentTime}>

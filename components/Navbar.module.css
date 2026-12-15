@@ -80,3 +80,15 @@
   .logo { font-size: 1.1rem; }
   .links a { padding: 0.3rem 0.5rem; font-size: 0.8rem; }
 }
+
+.links .cta {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+}
+.links .cta:hover { background: var(--accent); color: #fff; }
+.ctaShort { display: none; }
+@media (max-width: 760px) {
+  .ctaLong { display: none; }
+  .ctaShort { display: inline; }
+}

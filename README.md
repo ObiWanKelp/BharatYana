@@ -30,7 +30,7 @@ The project combines a responsive frontend with a backend that handles authentic
 ## Project Structure
 
 ```text
-truly-indian/
+bharatyana/
 ├── app/            # Application pages and API routes
 ├── components/     # Reusable UI components
 ├── lib/            # Authentication and database utilities
@@ -68,12 +68,13 @@ The seed script refuses to run against anything other than localhost.
 - **Cross-site request protection**: `middleware.js` rejects state-changing API requests from other origins and non-JSON bodies, on top of the `SameSite=Lax` session cookie.
 - **Headers**: CSP, HSTS, frame blocking and related headers are set in `next.config.mjs`. If you add a new third-party script, image host or iframe, add it to the CSP there.
 - **Images**: only URLs from this project's Cloudinary account are accepted (`lib/security/images.js`).
+- **Cloudinary preset.** The upload preset is still named `truly-indian` in Cloudinary and in the code. Leave it unless you rename the preset in Cloudinary too.
 - **Admin**: admin rights are re-checked in the database on every admin action.
 
 ## Accounts and email
 
 - **Sessions.** Each login creates a row in the `sessions` collection; the cookie's token names it. Logging out deletes the row, so a copied cookie stops working (other server instances notice within about 20 seconds). "Log out of all devices" on the account page and a password reset delete every session of that user. Rows expire on their own after 7 days.
-- **Email.** Set `BREVO_API_KEY` (or `RESEND_API_KEY`), `EMAIL_FROM` (a sender address verified with that provider, e.g. `BharatYana <you@example.com>`) and `APP_URL` (e.g. `https://truly-indian.vercel.app`). With email configured, new email/password accounts must click a confirmation link before they can post, rate, comment or upload, and "Forgot your password?" sends a one-hour reset link. Without it, verification is off and password reset says it isn't available. Locally, `EMAIL_DEV_LOG=1` prints emails to the server console instead.
+- **Email.** Set `BREVO_API_KEY` (or `RESEND_API_KEY`), `EMAIL_FROM` (a sender address verified with that provider, e.g. `BharatYana <you@example.com>`) and `APP_URL` (e.g. `https://bharatyana.vercel.app`). With email configured, new email/password accounts must click a confirmation link before they can post, rate, comment or upload, and "Forgot your password?" sends a one-hour reset link. Without it, verification is off and password reset says it isn't available. Locally, `EMAIL_DEV_LOG=1` prints emails to the server console instead.
 - Accounts created before verification existed count as verified. Google sign-ins are verified by Google.
 
 

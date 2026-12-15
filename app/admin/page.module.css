@@ -160,3 +160,7 @@
 .reportReasons { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0 0; font-size: 0.82rem; color: var(--text-muted); }
 .reportText { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--line); color: var(--ink); font-size: 0.9rem; }
 .reportImg { margin-top: 10px; max-width: 220px; max-height: 160px; border-radius: 8px; object-fit: cover; }
+
+.photoGrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.photoCard { display: grid; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.photoImg { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: block; background: var(--surface-2); }

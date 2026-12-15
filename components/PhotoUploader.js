@@ -28,7 +28,7 @@ export default function PhotoUploader({ endpoint, isLoggedIn, placeName }) {
       return;
     }
     setPreview(null);
-    setStatus({ busy: false, error: "", done: true });
+    setStatus({ busy: false, error: "", done: data.pending ? "pending" : "live" });
     router.refresh();
   }
 
@@ -43,7 +43,7 @@ export default function PhotoUploader({ endpoint, isLoggedIn, placeName }) {
         <div className={styles.text}>
           <span className={styles.title}>Add your photos</span>
           <span className={styles.sub}>
-            {status.done ? "Thanks! Your photo is now in the gallery." : `Been to ${placeName}? Help others see it.`}
+            {status.done === "pending" ? "Thanks! Your photo will appear once an admin approves it." : status.done ? "Thanks! Your photo is now in the gallery." : `Been to ${placeName}? Help others see it.`}
           </span>
         </div>
         {!isLoggedIn ? (

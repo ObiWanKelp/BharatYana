@@ -111,7 +111,7 @@ export default async function AttractionPage({ params }) {
   const images = [
     ...(attraction.image ? [{ url: attraction.image }] : []),
     ...(attractionRaw.photos || [])
-      .slice()
+      .filter((p) => p.status !== "pending")
       .reverse()
       .map((p) => ({ url: p.url, _id: p._id.toString() })),
   ];

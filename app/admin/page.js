@@ -9,6 +9,8 @@ import ApproveAttractionButton from "./ApproveAttractionButton";
 import RejectAttractionButton from "./RejectAttractionButton";
 import DiscoveryEditor from "./DiscoveryEditor";
 import ReportActions from "./ReportActions";
+import PhotoReviewActions from "./PhotoReviewActions";
+import User from "@/models/User";
 import Report from "@/models/Report";
 import "@/models/User";
 import styles from "./page.module.css";
@@ -147,6 +149,35 @@ export default async function AdminPage() {
     byTarget.set(key, row);
     reportRows.push(row);
   }
+  // Photos waiting for review (from accounts without approved contributions yet).
+  const pendingPhotos = [];
+  for (const place of raw) {
+    for (const sub of place.subplaces || []) {
+      const scan = (item, attraction) => {
+        for (const ph of item.photos || []) {
+          if (ph.status !== "pending") continue;
+          pendingPhotos.push({
+            key: ph._id.toString(),
+            placeId: place._id.toString(),
+            subplaceId: sub._id.toString(),
+            attractionId: attraction ? attraction._id.toString() : undefined,
+            photoId: ph._id.toString(),
+            url: ph.url,
+            by: ph.uploadedBy ? ph.uploadedBy.toString() : null,
+            where: [attraction?.name, sub.name, place.name].filter(Boolean).join(", "),
+            href: `/places/${place.slug}/${sub._id}${attraction ? `/${attraction._id}` : ""}`,
+          });
+        }
+      };
+      scan(sub);
+      for (const a of sub.attractions || []) scan(a, a);
+    }
+  }
+  const uploaderIds = [...new Set(pendingPhotos.map((p) => p.by).filter(Boolean))];
+  const uploaders = new Map(
+    (await User.find({ _id: { $in: uploaderIds } }).select("name").lean()).map((u) => [u._id.toString(), u.name]),
+  );
+
   const REASON_LABEL = { spam: "Spam", offensive: "Offensive", wrong: "Wrong", privacy: "Privacy", other: "Other" };
 
   const missing = mapItems.reduce((n, g) => n + g.items.filter((i) => !i.location).length, 0);
@@ -165,6 +196,37 @@ export default async function AdminPage() {
           </span>
         </div>
       </div>
+
+      <section className={styles.stateGroup}>
+        <h2 className={styles.stateGroupTitle}>
+          Photos to review {pendingPhotos.length > 0 && <span className={styles.count}>({pendingPhotos.length})</span>}
+        </h2>
+        {pendingPhotos.length === 0 ? (
+          <p className={styles.count}>No photos waiting.</p>
+        ) : (
+          <div className={styles.photoGrid}>
+            {pendingPhotos.map((p) => (
+              <article key={p.key} className={styles.photoCard}>
+                <a href={p.url} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt={`Uploaded to ${p.where}`} className={styles.photoImg} />
+                </a>
+                <p className={styles.reportMeta}>
+                  <a href={p.href} target="_blank" rel="noopener noreferrer">{p.where}</a>
+                  <br />
+                  by {uploaders.get(p.by) || "Unknown"}
+                </p>
+                <PhotoReviewActions
+                  placeId={p.placeId}
+                  subplaceId={p.subplaceId}
+                  attractionId={p.attractionId}
+                  photoId={p.photoId}
+                />
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className={styles.stateGroup}>
         <h2 className={styles.stateGroupTitle}>

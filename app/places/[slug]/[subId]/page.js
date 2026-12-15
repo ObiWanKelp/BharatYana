@@ -122,7 +122,7 @@ export default async function SubplacePage({ params }) {
   const images = [
     ...(sub.image ? [{ url: sub.image }] : []),
     ...(raw.photos || [])
-      .slice()
+      .filter((p) => p.status !== "pending")
       .reverse()
       .map((p) => ({ url: p.url, _id: p._id.toString() })),
   ];

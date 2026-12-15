@@ -116,6 +116,8 @@ const attractionSchema = new mongoose.Schema(
           type: Date,
           default: Date.now,
         },
+        // Photos from new accounts wait for an admin; older photos count as approved.
+        status: { type: String, enum: ["approved", "pending"], default: "approved" },
       },
     ],
   },
@@ -154,6 +156,7 @@ const subPlaceSchema = new mongoose.Schema(
         url: { type: String, required: true },
         uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
         createdAt: { type: Date, default: Date.now },
+        status: { type: String, enum: ["approved", "pending"], default: "approved" },
       },
     ],
 

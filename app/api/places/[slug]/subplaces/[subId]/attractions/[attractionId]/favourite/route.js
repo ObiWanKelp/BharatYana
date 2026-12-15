@@ -5,10 +5,11 @@ import { connectDB } from "@/lib/db";
 import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
-import { getCurrentUser } from "@/lib/getCurrentUser";
+import { getCurrentUser, unverifiedResponse } from "@/lib/getCurrentUser";
 
 export async function POST(request, { params }) {
   const user = await getCurrentUser();
+  if (user?.emailVerified === false) return unverifiedResponse();
 
   if (!user) {
     return NextResponse.json(

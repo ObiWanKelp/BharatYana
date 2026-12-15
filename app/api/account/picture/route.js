@@ -1,7 +1,7 @@
 // POST /api/account/picture { url }  set your profile picture (Cloudinary upload)
 // DELETE /api/account/picture        remove it
 import { connectDB } from "@/lib/db";
-import { getCurrentUser } from "@/lib/getCurrentUser";
+import { getCurrentUser, unverifiedResponse } from "@/lib/getCurrentUser";
 import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import { isAllowedImageUrl, avatarImageUrl } from "@/lib/security/images";
 import User from "@/models/User";
@@ -9,6 +9,7 @@ import { invalidateMapCache } from "@/lib/places/mapData";
 
 export async function POST(req) {
   const user = await getCurrentUser();
+  if (user?.emailVerified === false) return unverifiedResponse();
   if (!user) return Response.json({ message: "Log in first." }, { status: 401 });
   const limited = await rateLimit(req, "photo", LIMITS.photo(user.id));
   if (limited) return limited;
@@ -29,6 +30,7 @@ export async function POST(req) {
 
 export async function DELETE(req) {
   const user = await getCurrentUser();
+  if (user?.emailVerified === false) return unverifiedResponse();
   if (!user) return Response.json({ message: "Log in first." }, { status: 401 });
   const limited = await rateLimit(req, "interaction", LIMITS.interaction(user.id));
   if (limited) return limited;

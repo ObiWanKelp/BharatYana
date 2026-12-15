@@ -2,6 +2,8 @@
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { hashPassword } from "@/lib/auth";
+import { verificationEnabled } from "@/lib/email";
+import { sendVerificationEmail } from "@/lib/accountTokens";
 import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 
 export async function POST(req) {
@@ -48,7 +50,17 @@ export async function POST(req) {
 
   const hashed = await hashPassword(password);
 
-  await User.create({ name, email: email.toLowerCase(), password: hashed });
+  const verify = verificationEnabled();
+  const user = await User.create({
+    name,
+    email: email.toLowerCase(),
+    password: hashed,
+    ...(verify && { emailVerified: false }),
+  });
+  if (verify) await sendVerificationEmail(user).catch((e) => console.error("Verification email failed:", e.message));
 
-  return Response.json({ message: "User registered" });
+  return Response.json({
+    message: verify ? "Account created. Check your email to confirm it." : "User registered",
+    verify,
+  });
 }

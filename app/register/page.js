@@ -10,6 +10,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
+  const [done, setDone] = useState("");
   const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
@@ -32,9 +33,10 @@ export default function RegisterPage() {
 
       if (!res.ok) {
         setError(data.message || "Registration failed. Please try again.");
+      } else if (data.verify) {
+        setDone(`We've sent a confirmation link to ${form.email}. Open it, then log in to start posting.`);
       } else {
-        router.push("/");
-        router.refresh();
+        router.push("/login");
       }
     } catch {
       setError("Something went wrong. Please try again.");
@@ -53,6 +55,11 @@ export default function RegisterPage() {
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
+        {done && (
+          <div className="alert alert-success">
+            {done} <a href="/login">Go to log in</a>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">

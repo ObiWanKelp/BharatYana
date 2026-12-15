@@ -1,12 +1,7 @@
-import { cookies } from "next/headers";
 import { OAuth2Client } from "google-auth-library";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
-import {
-  createSessionToken,
-  SESSION_COOKIE,
-  sessionCookieOptions,
-} from "@/lib/auth";
+import { startSession } from "@/lib/session";
 import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -51,12 +46,18 @@ export async function POST(req) {
         googleId: payload.sub,
         picture: payload.picture,
         pictureSource: payload.picture ? "google" : undefined,
+        emailVerified: true,
       });
     } else {
       let changed = false;
 
       if (!user.googleId) {
         user.googleId = payload.sub;
+        changed = true;
+      }
+
+      if (user.emailVerified === false && payload.email_verified) {
+        user.emailVerified = true;
         changed = true;
       }
 
@@ -82,10 +83,7 @@ export async function POST(req) {
       }
     }
 
-    const token = createSessionToken(user);
-
-    const cookieStore = await cookies();
-    cookieStore.set(SESSION_COOKIE, token, sessionCookieOptions);
+    await startSession(user, req);
 
     return Response.json({
       message: "Google login successful",

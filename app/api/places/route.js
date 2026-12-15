@@ -2,7 +2,7 @@
 import { connectDB } from "@/lib/db";
 import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
-import { getCurrentUser } from "@/lib/getCurrentUser";
+import { getCurrentUser, unverifiedResponse } from "@/lib/getCurrentUser";
 import { parseDiscoveryInput } from "@/lib/places/input";
 import { isAllowedImageUrl, optimiseImageUrl } from "@/lib/security/images";
 import { makeApproxLocation } from "@/lib/places/visibility";
@@ -21,6 +21,7 @@ export async function POST(req) {
   await connectDB();
 
   const user = await getCurrentUser();
+  if (user?.emailVerified === false) return unverifiedResponse();
   if (!user) {
     return Response.json({ message: "Login required" }, { status: 401 });
   }

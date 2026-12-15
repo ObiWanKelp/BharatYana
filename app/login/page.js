@@ -92,6 +92,9 @@ export default function LoginPage() {
           >
             {loading ? "Signing in…" : "Sign in"}
           </button>
+          <p style={{ marginTop: "0.75rem", textAlign: "center", fontSize: "0.85rem" }}>
+            <a href="/forgot-password">Forgot your password?</a>
+          </p>
         </form>
 
         <div style={{ margin: "1.5rem 0", textAlign: "center" }}>

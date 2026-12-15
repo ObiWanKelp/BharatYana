@@ -98,3 +98,6 @@
   .desktopOnly { display: none; }
   .links { gap: 0.15rem; }
 }
+
+.links .verifyPill { background: #FBF1DE; color: #8A5A10; border: 1px solid #EBD3A6; font-weight: 500; }
+.links .verifyPill:hover { background: #F6E4C2; color: #6B4A12; }

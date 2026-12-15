@@ -51,6 +51,11 @@ export default async function Navbar() {
 
           {user && (
             <>
+              {user.emailVerified === false ? (
+                <li>
+                  <Link href="/account" className={styles.verifyPill}>Confirm email</Link>
+                </li>
+              ) : (
               <li>
                 <RareProgress
                   have={viewer.contributions ?? 0}
@@ -59,6 +64,7 @@ export default async function Navbar() {
                   isAdmin={viewer.isAdmin}
                 />
               </li>
+              )}
               <li>
                 <Link href={`/travellers/${user.id}`}>Profile</Link>
               </li>

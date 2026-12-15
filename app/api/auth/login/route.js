@@ -1,13 +1,8 @@
 // app/api/auth/login/route.js
-import { cookies } from "next/headers";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
-import {
-  comparePassword,
-  createSessionToken,
-  SESSION_COOKIE,
-  sessionCookieOptions,
-} from "@/lib/auth";
+import { comparePassword } from "@/lib/auth";
+import { startSession } from "@/lib/session";
 import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 
 // Constant-time dummy bcrypt hash used to prevent user enumeration
@@ -49,9 +44,7 @@ export async function POST(req) {
     return Response.json({ message: "Invalid credentials" }, { status: 400 });
   }
 
-  const token = createSessionToken(user);
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, token, sessionCookieOptions);
+  await startSession(user, req);
 
   return Response.json({
     message: "Login successful",

@@ -7,10 +7,11 @@ import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { parseDiscoveryInput, applyDiscovery } from "@/lib/places/input";
 import { isAllowedImageUrl, optimiseImageUrl } from "@/lib/security/images";
-import { getCurrentUser } from "@/lib/getCurrentUser";
+import { getCurrentUser, unverifiedResponse } from "@/lib/getCurrentUser";
 
 export async function POST(request, { params }) {
   const user = await getCurrentUser();
+  if (user?.emailVerified === false) return unverifiedResponse();
 
   if (!user) {
     return NextResponse.json(

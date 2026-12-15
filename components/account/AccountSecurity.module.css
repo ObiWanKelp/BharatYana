@@ -1,0 +1,13 @@
+.notice {
+  display: grid; gap: 4px; text-align: left; margin: 0 0 1.25rem; padding: 12px 14px; border-radius: 12px;
+  background: #FBF1DE; border: 1px solid #EBD3A6; color: #6B4A12; font-size: 0.88rem; line-height: 1.45;
+}
+.notice strong { font-weight: 600; }
+.notice em { font-style: normal; font-weight: 500; }
+.link { justify-self: start; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: #8A5A10; text-decoration: underline; cursor: pointer; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; text-align: left;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.row div { display: grid; gap: 2px; font-size: 0.88rem; color: var(--text-muted); }
+.row strong { color: var(--ink); font-weight: 500; }

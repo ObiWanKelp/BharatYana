@@ -8,6 +8,7 @@ import { getAccountDashboard } from "@/lib/account";
 import Icon from "@/components/Icon";
 import User from "@/models/User";
 import ProfilePictureEditor from "@/components/account/ProfilePictureEditor";
+import { VerifyEmailNotice, LogoutEverywhere } from "@/components/account/AccountSecurity";
 
 export const metadata = { title: "My Account — Truly Indian" };
 
@@ -17,12 +18,13 @@ export default async function AccountPage() {
 
   await connectDB();
   const dashboard = await getAccountDashboard(user);
-  const me = await User.findById(user.id).select("picture").lean();
+  const me = await User.findById(user.id).select("picture emailVerified").lean();
 
   return (
     <div className={styles.page}>
       <div className={styles.card}>
         <div className={styles.header}>
+          {me?.emailVerified === false && <VerifyEmailNotice email={user.email} />}
           <ProfilePictureEditor name={user.name} initialPicture={me?.picture || null} />
           <h1>{user.name || "—"}</h1>
           <p>{user.email}</p>
@@ -252,6 +254,10 @@ export default async function AccountPage() {
             </Link>
           )}
           <LogoutButton />
+        </div>
+
+        <div style={{ marginTop: 20 }}>
+          <LogoutEverywhere />
         </div>
       </div>
     </div>

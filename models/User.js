@@ -42,6 +42,14 @@ const userSchema = new mongoose.Schema(
     // leaves it alone. pictureRemoved is set when an admin removes a reported one.
     pictureSource: { type: String, enum: ["google", "upload"] },
     pictureRemoved: { type: Boolean, default: undefined },
+    // false = signed up and hasn't clicked the email link yet. Accounts from
+    // before verification existed have no value and count as verified.
+    emailVerified: { type: Boolean, default: undefined },
+    // One-time tokens are stored hashed (sha256), never in plain text.
+    verifyTokenHash: { type: String, select: false },
+    verifyTokenExpires: { type: Date, select: false },
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
     role: {
       type: String,
       enum: ["user", "admin"],

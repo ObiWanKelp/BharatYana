@@ -3,13 +3,14 @@ import { connectDB } from "@/lib/db";
 import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
-import { getCurrentUser } from "@/lib/getCurrentUser";
+import { getCurrentUser, unverifiedResponse } from "@/lib/getCurrentUser";
 import mongoose from "mongoose";
 
 export async function POST(req, { params }) {
   await connectDB();
 
   const user = await getCurrentUser();
+  if (user?.emailVerified === false) return unverifiedResponse();
   if (!user) {
     return Response.json({ message: "Login required" }, { status: 401 });
   }

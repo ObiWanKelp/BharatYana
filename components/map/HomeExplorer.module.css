@@ -1,0 +1,50 @@
+.hero {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 36px 1.25rem 24px;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.85fr) 1.15fr;
+  gap: 32px;
+  align-items: center;
+  min-height: calc(100vh - var(--nav-h));
+  transition: filter 400ms var(--ease-out), transform 400ms var(--ease-out);
+}
+.behind { filter: saturate(0.85); transform: scale(0.985); }
+
+.intro { animation: up 700ms var(--ease-out) both; }
+@keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.eyebrow { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.title {
+  font-size: clamp(2.4rem, 5vw, 4.1rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin-top: 14px;
+}
+.title em { font-style: italic; color: var(--accent); font-weight: 400; }
+.lede { margin-top: 18px; font-size: 1.05rem; color: var(--text-muted); max-width: 460px; }
+.filters { margin-top: 28px; }
+.numbers { display: flex; gap: 32px; margin-top: 34px; }
+.numbers dt { font: 300 34px var(--font-display); color: var(--ink); line-height: 1; }
+.numbers dd { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+.unlock { margin-top: 24px; font-size: 13.5px; color: var(--text-muted); display: flex; gap: 10px; align-items: center; }
+
+.mapCol { position: relative; }
+.credit { text-align: center; font-size: 11px; color: var(--sand-dark); margin-top: 6px; }
+
+.carousel {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 24px 1.25rem 72px;
+  transition: filter 400ms var(--ease-out);
+}
+.carouselHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.carouselHead h2 { font-weight: 300; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.carouselHead p { color: var(--text-muted); font-size: 14px; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 28px; }
+  .numbers { gap: 22px; }
+  .numbers dt { font-size: 28px; }
+}

@@ -26,9 +26,11 @@ const userSchema = new mongoose.Schema(
       enum: ["local", "google"],
       default: "local",
     },
+    // No default: a sparse unique index skips documents that don't have the
+    // field, but NOT documents where it is null. With `default: null` every
+    // email/password user got googleId: null and only the first could register.
     googleId: {
       type: String,
-      default: null,
       unique: true,
       sparse: true,
     },

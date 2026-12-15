@@ -3,8 +3,9 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "./AddRecommendationForm.module.css";
 import { CldUploadWidget } from "next-cloudinary";
+import DiscoveryFields, { parseCoords } from "./DiscoveryFields";
 
-const EMPTY = { name: "", image: "", description: "" };
+const EMPTY = { name: "", image: "", description: "", category: "popular", coords: "" };
 
 export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
   const [open, setOpen] = useState(false);
@@ -27,6 +28,11 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    const point = form.coords.trim() ? parseCoords(form.coords) : null;
+    if (form.coords.trim() && !point) {
+      setError("Location should look like: 26.91, 75.79");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -38,6 +44,8 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
           name: form.name,
           image: form.image || undefined,
           description: form.description || undefined,
+          category: form.category,
+          ...(point && { lat: point.lat, lng: point.lng }),
         }),
       });
 
@@ -194,6 +202,14 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
                     rows={3}
                   />
                 </div>
+
+                <DiscoveryFields
+                  category={form.category}
+                  onCategory={(category) => setForm((p) => ({ ...p, category }))}
+                  coords={form.coords}
+                  onCoords={(coords) => setForm((p) => ({ ...p, coords }))}
+                  disabled={loading}
+                />
 
                 <div className={styles.submitRow}>
                   <button

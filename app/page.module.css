@@ -1,96 +1,12 @@
-.hero {
-  background: linear-gradient(135deg, var(--indigo) 0%, #243f7a 60%, #1a3560 100%);
-  color: var(--white);
-  padding: 5rem 0 4rem;
-  position: relative;
-  overflow: hidden;
+.browse {
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 64px 0 24px;
 }
-
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent,
-    transparent 60px,
-    rgba(255,255,255,0.025) 60px,
-    rgba(255,255,255,0.025) 61px
-  );
-  pointer-events: none;
-}
-
-.heroInner {
+.browseHead {
   max-width: var(--max-w);
-  margin: 0 auto;
+  margin: 0 auto 8px;
   padding: 0 1.25rem;
-  position: relative;
-  z-index: 1;
 }
-
-.eyebrow {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--terracotta-lt);
-  margin-bottom: 1rem;
-}
-
-.heroTitle {
-  color: var(--white);
-  margin-bottom: 1rem;
-  max-width: 620px;
-}
-
-.heroTitle em {
-  font-style: italic;
-  color: var(--terracotta-lt);
-}
-
-.heroSub {
-  font-size: 1.05rem;
-  color: rgba(255,255,255,0.75);
-  max-width: 500px;
-  margin-bottom: 2rem;
-  line-height: 1.65;
-}
-
-.heroCta {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.placesSection {
-  padding: 3.5rem 0 4rem;
-}
-
-.sectionHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.sectionHeader h2 {
-  position: relative;
-}
-
-.sectionHeader h2::after {
-  content: '';
-  display: block;
-  width: 48px;
-  height: 3px;
-  background: var(--terracotta);
-  border-radius: 2px;
-  margin-top: 0.4rem;
-}
-
-.count {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
+.browseHead h2 { font-weight: 300; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.browseHead p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }

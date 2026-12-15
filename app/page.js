@@ -1,60 +1,50 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
+import { getViewer, publicViewer } from "@/lib/places/visibility";
+import { getIndiaOverview } from "@/lib/places/mapData";
+import HomeExplorer from "@/components/map/HomeExplorer";
 import PlaceSearch from "@/components/PlaceSearch";
 import styles from "./page.module.css";
 
-export const revalidate = 60;
+// Personalised (rare places depend on who is looking), so render per request.
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   await connectDB();
+  const viewer = await getViewer();
 
-  const raw = await Place.find({ status: "approved" })
-    .select("name slug image description subplaces")
-    .sort({ name: 1 }) // A → Z
-    .lean();
+  const [overview, raw] = await Promise.all([
+    getIndiaOverview(viewer),
+    Place.find({ status: "approved" }).select("name slug image description").sort({ name: 1 }).lean(),
+  ]);
 
+  // Existing search + state browser, kept below the map. Cities are fed from the
+  // visibility-filtered overview so locked rare places never appear in search.
+  const citiesByState = {};
+  for (const c of overview.cities) {
+    (citiesByState[c.stateSlug] ||= []).push({ _id: c.id, name: c.name, description: c.description });
+  }
   const places = raw.map((p) => ({
     _id: p._id.toString(),
     name: p.name,
     slug: p.slug,
     image: p.image || null,
     description: p.description || null,
-    subplaces: (p.subplaces || [])
-      .filter((s) => s.status === "approved")
-      .map((s) => ({
-        _id: s._id?.toString() || s.name,
-        name: s.name,
-        description: s.description || null,
-      })),
+    subplaces: citiesByState[p.slug] || [],
   }));
 
   return (
     <>
-      {/* Hero */}
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Discover India</span>
+      <Suspense>
+        <HomeExplorer
+          initial={{ states: overview.states, places: overview.places, viewer: publicViewer(viewer) }}
+        />
+      </Suspense>
 
-          <h1 className={styles.heroTitle}>
-            Every corner of India tells a <em>story</em>
-          </h1>
-
-          <p className={styles.heroSub}>
-            A community-driven guide to India's most remarkable places — curated
-            by travellers, approved by locals.
-          </p>
-
-          <div className={styles.heroCta}>
-            <Link href="#places" className="btn btn-primary">
-              Explore Places
-            </Link>
-          </div>
-        </div>
+      <section className={styles.browse} id="places">
+        <PlaceSearch places={places} />
       </section>
-
-      {/* Carousel + Search + Grid */}
-      <PlaceSearch places={places} />
     </>
   );
 }

@@ -7,6 +7,7 @@ import ApproveButton from "./ApproveButton";
 import RejectButton from "./RejectButton";
 import ApproveAttractionButton from "./ApproveAttractionButton";
 import RejectAttractionButton from "./RejectAttractionButton";
+import DiscoveryEditor from "./DiscoveryEditor";
 import styles from "./page.module.css";
 
 export const metadata = { title: "Admin Panel — Truly Indian" };
@@ -32,6 +33,10 @@ export default async function AdminPage() {
           name: sub.name,
           image: sub.image,
           description: sub.description,
+          category: sub.category || "popular",
+          location: sub.location?.coordinates?.length === 2
+            ? { lat: sub.location.coordinates[1], lng: sub.location.coordinates[0] }
+            : null,
         }));
 
       const pendingAttractions = (place.subplaces || [])
@@ -49,6 +54,10 @@ export default async function AdminPage() {
               name: attr.name,
               image: attr.image,
               description: attr.description,
+          category: attr.category || "popular",
+          location: attr.location?.coordinates?.length === 2
+            ? { lat: attr.location.coordinates[1], lng: attr.location.coordinates[0] }
+            : null,
             })),
         );
 
@@ -58,6 +67,43 @@ export default async function AdminPage() {
       };
     })
     .filter((group) => group.items.length > 0);
+
+  // Approved cities/attractions, for setting map details after approval.
+  const loc = (x) =>
+    x.location?.coordinates?.length === 2
+      ? { lat: x.location.coordinates[1], lng: x.location.coordinates[0] }
+      : null;
+  const mapItems = raw
+    .map((place) => ({
+      stateName: place.name,
+      items: (place.subplaces || [])
+        .filter((sub) => sub.status === "approved")
+        .flatMap((sub) => [
+          {
+            key: sub._id.toString(),
+            placeId: place._id.toString(),
+            subplaceId: sub._id.toString(),
+            name: sub.name,
+            label: "City",
+            category: sub.category || "popular",
+            location: loc(sub),
+          },
+          ...(sub.attractions || [])
+            .filter((a) => a.status === "approved")
+            .map((a) => ({
+              key: a._id.toString(),
+              placeId: place._id.toString(),
+              subplaceId: sub._id.toString(),
+              attractionId: a._id.toString(),
+              name: a.name,
+              label: `Place in ${sub.name}`,
+              category: a.category || "popular",
+              location: loc(a),
+            })),
+        ]),
+    }))
+    .filter((g) => g.items.length > 0);
+  const missing = mapItems.reduce((n, g) => n + g.items.filter((i) => !i.location).length, 0);
 
   return (
     <div className={styles.page}>
@@ -115,6 +161,13 @@ export default async function AdminPage() {
                     {item.description && (
                       <p className={styles.desc}>{item.description}</p>
                     )}
+                    <DiscoveryEditor
+                      placeId={item.placeId}
+                      subplaceId={item.type === "subplace" ? item._id : item.subplaceId}
+                      attractionId={item.type === "subplace" ? undefined : item._id}
+                      category={item.category}
+                      location={item.location}
+                    />
                   </div>
 
                   <div className={styles.actions}>
@@ -150,6 +203,42 @@ export default async function AdminPage() {
           </section>
         ))
       )}
+
+      <section className={styles.mapSection}>
+        <h2 className={styles.stateGroupTitle}>Map details</h2>
+        <p className={styles.mapIntro}>
+          Set each approved place&apos;s category and location so it shows on the map.
+          {missing > 0 ? ` ${missing} still have no location.` : " Every place has a location."}
+        </p>
+        {mapItems.map((group) => (
+          <details key={group.stateName} className={styles.mapGroup}>
+            <summary>
+              {group.stateName}
+              <span>
+                {group.items.length} place{group.items.length !== 1 ? "s" : ""}
+                {group.items.some((i) => !i.location) &&
+                  ` · ${group.items.filter((i) => !i.location).length} need a location`}
+              </span>
+            </summary>
+            <ul>
+              {group.items.map((item) => (
+                <li key={item.key}>
+                  <div className={styles.mapName}>
+                    {item.name} <span>{item.label}</span>
+                  </div>
+                  <DiscoveryEditor
+                    placeId={item.placeId}
+                    subplaceId={item.subplaceId}
+                    attractionId={item.attractionId}
+                    category={item.category}
+                    location={item.location}
+                  />
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </section>
     </div>
   );
 }

@@ -6,8 +6,8 @@
 .heading {
   position: relative;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3vw, 2.5rem);
-  font-weight: 700;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 300;
   color: var(--indigo);
   margin: 0 auto 2rem;
   max-width: var(--max-w);
@@ -114,7 +114,7 @@
 
 .card.active {
   border-color: var(--terracotta);
-  box-shadow: 0 0 0 4px rgba(193, 68, 14, 0.14);
+  box-shadow: 0 0 0 4px rgba(180, 88, 47, 0.14);
 }
 
 /* image */
@@ -153,7 +153,7 @@
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(27, 58, 107, 0.55) 0%,
+    rgba(42, 37, 32, 0.55) 0%,
     transparent 55%
   );
   pointer-events: none;
@@ -192,7 +192,7 @@
   align-items: center;
   justify-content: center;
   font-size: 0.65rem;
-  font-weight: 700;
+  font-weight: 500;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 

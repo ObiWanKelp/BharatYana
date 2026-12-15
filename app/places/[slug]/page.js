@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
-import { getCurrentUser } from "@/lib/getCurrentUser";
+import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import RatingWidget from "@/components/RatingWidget";
 import AddRecommendationForm from "@/components/AddRecommendationForm";
 import styles from "./page.module.css";
@@ -27,19 +27,25 @@ export default async function PlacePage({ params }) {
   const raw = await Place.findOne({ slug }).lean();
   if (!raw || raw.status !== "approved") notFound();
 
-  const user = await getCurrentUser();
-  const isLoggedIn = !!user;
+  const viewer = await getViewer();
+  const isLoggedIn = !!viewer.user;
+  const approved = (raw.subplaces || []).filter((s) => s.status === "approved");
+  const lockedCount = approved.filter((s) => !canSeeItem(s, viewer)).length;
 
   // Serialize
   const place = {
     ...raw,
     _id: raw._id.toString(),
-    subplaces: (raw.subplaces || [])
-      .filter((s) => s.status === "approved")
+    subplaces: approved
+      .filter((s) => canSeeItem(s, viewer))
       .map((s) => ({
-        ...s,
         _id: s._id.toString(),
-        ratings: undefined,
+        name: s.name,
+        image: s.image || null,
+        description: s.description || null,
+        category: s.category || "popular",
+        avgRating: s.avgRating || 0,
+        totalRatings: s.totalRatings || 0,
       })),
   };
 
@@ -106,6 +112,7 @@ export default async function PlacePage({ params }) {
                     </div>
 
                     <div className={styles.subBody}>
+                      <span className={`pill pill-${sub.category}`}>{sub.category}</span>
                       <h3 className={styles.subName}>{sub.name}</h3>
                       {sub.description && (
                         <p className={styles.subDesc}>{sub.description}</p>
@@ -123,6 +130,15 @@ export default async function PlacePage({ params }) {
                 </Link>
               ))}
             </div>
+          )}
+
+          {lockedCount > 0 && (
+            <p className={styles.rareNote}>
+              <span className="pill pill-rare">Rare</span>{" "}
+              {lockedCount} rare {lockedCount === 1 ? "place is" : "places are"} hidden here. They unlock
+              once {viewer.required} of your recommendations are approved
+              {viewer.user ? ` (you have ${viewer.contributions})` : ""}.
+            </p>
           )}
 
           {/* ── Inline recommendation form ── */}

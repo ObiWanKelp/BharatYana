@@ -54,7 +54,7 @@
 
 .triggerBtn:hover {
   background: var(--terracotta-lt);
-  box-shadow: 0 4px 14px rgba(193, 68, 14, 0.3);
+  box-shadow: 0 4px 14px rgba(180, 88, 47, 0.3);
 }
 
 .triggerBtn.open {

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CldUploadWidget } from "next-cloudinary";
+import DiscoveryFields, { parseCoords } from "./DiscoveryFields";
 import styles from "./AddAttractionForm.module.css";
 
 export default function AddAttractionForm({
@@ -17,6 +19,8 @@ export default function AddAttractionForm({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
+  const [category, setCategory] = useState("popular");
+  const [coords, setCoords] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -25,6 +29,12 @@ export default function AddAttractionForm({
     e.preventDefault();
 
     if (!name.trim() || submitting) return;
+
+    const point = coords.trim() ? parseCoords(coords) : null;
+    if (coords.trim() && !point) {
+      setError("Location should look like: 26.91, 75.79");
+      return;
+    }
 
     setSubmitting(true);
     setError("");
@@ -42,6 +52,8 @@ export default function AddAttractionForm({
             name: name.trim(),
             description: description.trim(),
             image: image.trim() || undefined,
+            category,
+            ...(point && { lat: point.lat, lng: point.lng }),
           }),
         },
       );
@@ -55,6 +67,8 @@ export default function AddAttractionForm({
         setName("");
         setDescription("");
         setImage("");
+        setCategory("popular");
+        setCoords("");
         router.refresh();
       }
     } catch {
@@ -127,17 +141,37 @@ export default function AddAttractionForm({
         />
       </label>
 
-      <label className={styles.label}>
-        Image URL (optional)
-        <input
-          className={styles.input}
-          type="url"
-          placeholder="https://..."
-          value={image}
-          onChange={(e) => setImage(e.target.value)}
-          disabled={submitting}
-        />
-      </label>
+      <div className={styles.label}>
+        Photo (optional)
+        <CldUploadWidget
+          uploadPreset="truly-indian"
+          options={{
+            maxFiles: 1,
+            resourceType: "image",
+            clientAllowedFormats: ["jpg", "jpeg", "png", "webp"],
+          }}
+          onSuccess={(result) => setImage(result.info.secure_url)}
+        >
+          {({ open: openWidget }) => (
+            <button
+              type="button"
+              className={styles.cancelBtn}
+              onClick={() => openWidget()}
+              disabled={submitting}
+            >
+              {image ? "✓ Photo added. Change photo" : "Upload a photo"}
+            </button>
+          )}
+        </CldUploadWidget>
+      </div>
+
+      <DiscoveryFields
+        category={category}
+        onCategory={setCategory}
+        coords={coords}
+        onCoords={setCoords}
+        disabled={submitting}
+      />
 
       {error && <p className={styles.error}>{error}</p>}
 

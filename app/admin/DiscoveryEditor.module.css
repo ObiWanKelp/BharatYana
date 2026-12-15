@@ -1,0 +1,14 @@
+.form { margin-top: 0.75rem; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row select, .row input {
+  font: 400 0.85rem var(--font-body); padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink);
+}
+.row input { flex: 1; min-width: 160px; }
+.row :global(.btn) { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+.c_popular { color: var(--popular) !important; }
+.c_underrated { color: var(--underrated) !important; }
+.c_rare { color: var(--rare) !important; }
+.hint { font-size: 0.78rem; color: var(--rare); margin-top: 6px; }
+.ok { font-size: 0.78rem; color: var(--success); margin-top: 6px; }
+.err { font-size: 0.78rem; color: var(--error); margin-top: 6px; }

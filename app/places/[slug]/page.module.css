@@ -18,8 +18,8 @@
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(27, 58, 107, 0.92) 0%,
-    rgba(27, 58, 107, 0.3) 60%,
+    rgba(42, 37, 32, 0.92) 0%,
+    rgba(42, 37, 32, 0.3) 60%,
     transparent 100%
   );
   z-index: 1;
@@ -173,3 +173,5 @@
 .breadcrumb:hover {
   color: var(--white);
 }
+
+.rareNote { margin-top: 1.5rem; color: var(--text-muted); font-size: 0.9rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

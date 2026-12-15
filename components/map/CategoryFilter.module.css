@@ -1,0 +1,23 @@
+.group {
+  display: inline-flex; gap: 4px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: var(--shadow-card);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: none; background: transparent; cursor: pointer;
+  font: 500 14px var(--font-body); color: var(--text-muted);
+  padding: 8px 16px; border-radius: 999px;
+  transition: background 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.btn:hover { color: var(--ink); }
+.on { background: var(--ink); color: var(--bg); }
+.on:hover { color: var(--bg); }
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.popular .dot { background: var(--popular); }
+.underrated .dot { background: var(--underrated); }
+.rare .dot { background: var(--rare); }
+.sm { display: flex; width: 100%; box-shadow: none; background: var(--surface-2); border-color: transparent; margin: 18px 0 8px; }
+.sm .btn { flex: 1; justify-content: center; }
+.sm .btn { font-size: 12px; padding: 6px 6px; gap: 5px; }
+@media (max-width: 480px) { .btn { padding: 7px 11px; font-size: 13px; } }

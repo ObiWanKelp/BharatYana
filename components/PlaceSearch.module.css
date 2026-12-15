@@ -38,7 +38,7 @@
 
 .input:focus {
   border-color: var(--indigo);
-  box-shadow: 0 0 0 4px rgba(27,58,107,0.09);
+  box-shadow: 0 0 0 4px rgba(42, 37, 32,0.09);
 }
 
 .input::placeholder {

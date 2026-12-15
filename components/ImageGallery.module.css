@@ -13,8 +13,8 @@
   aspect-ratio: 16 / 9;
   border-radius: 20px;
   overflow: hidden;
-  background: #1b3a6b;
-  box-shadow: 0 4px 24px rgba(27, 58, 107, 0.15);
+  background: #2A2520;
+  box-shadow: 0 4px 24px rgba(42, 37, 32, 0.15);
 }
 
 .imageWrap {
@@ -37,7 +37,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #1b3a6b, #234a8a);
+  background: linear-gradient(135deg, #2A2520, #4A3B2F);
 }
 
 .emptyIcon {
@@ -62,7 +62,7 @@
   border-radius: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.9);
-  color: #1b3a6b;
+  color: #2A2520;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,8 +152,8 @@
 }
 
 .addPhotosBtn:not(:disabled):hover {
-  border-color: #1b3a6b;
-  background: #f4f2fe;
+  border-color: #2A2520;
+  background: #F6E8D2;
 }
 
 .addIcon {
@@ -164,7 +164,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #1b3a6b;
+  color: #2A2520;
   flex-shrink: 0;
 }
 
@@ -178,7 +178,7 @@
 .addTitle {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #1b3a6b;
+  color: #2A2520;
 }
 
 .addSub {

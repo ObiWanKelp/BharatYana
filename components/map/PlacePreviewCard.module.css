@@ -1,0 +1,47 @@
+.card {
+  position: absolute;
+  width: 280px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 6;
+  animation: pop 240ms var(--ease-out) both;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+.card:hover { transform: translateY(-2px); }
+.docked { left: 50% !important; bottom: 20px; top: auto !important; margin-left: -140px; }
+.locked { cursor: default; }
+.locked:hover { transform: none; }
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.x {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 28px; height: 28px; border-radius: 50%; border: none;
+  background: rgba(255,253,249,0.9); color: var(--ink); font-size: 18px; line-height: 1;
+  cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.media { aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; }
+.media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 600ms var(--ease-out); }
+.card:hover .media img { transform: scale(1.04); }
+.placeholder {
+  width: 100%; height: 100%; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 56px; color: var(--sand-dark);
+  background: linear-gradient(135deg, var(--surface-2), var(--popular-soft));
+}
+.body { padding: 14px 16px 16px; }
+.name { font-family: var(--font-display); font-size: 20px; font-weight: 500; margin: 8px 0 2px; }
+.where { font-size: 13px; color: var(--text-muted); }
+.desc {
+  font-size: 13.5px; color: var(--text-muted); margin-top: 8px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.meta { display: flex; gap: 12px; margin-top: 10px; font-size: 12.5px; color: var(--ink); }
+.cta { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 500; color: var(--accent); }
+.lockArt { height: 90px; display: grid; place-items: center; color: var(--rare); background: var(--rare-soft); }

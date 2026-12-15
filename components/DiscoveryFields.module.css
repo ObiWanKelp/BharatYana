@@ -1,0 +1,13 @@
+.options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.opt {
+  text-align: left; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit;
+  display: flex; flex-direction: column; gap: 2px; transition: border-color 160ms, background 160ms;
+}
+.opt strong { font-weight: 500; font-size: 0.9rem; }
+.opt span { font-size: 0.75rem; color: var(--text-muted); line-height: 1.35; }
+.popular.on { border-color: var(--popular); background: var(--popular-soft); }
+.underrated.on { border-color: var(--underrated); background: var(--underrated-soft); }
+.rare.on { border-color: var(--rare); background: var(--rare-soft); }
+.note { font-size: 0.78rem; color: var(--rare); }
+@media (max-width: 560px) { .options { grid-template-columns: 1fr; } }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import styles from "./CommentsSection.module.css";
 import Icon from "@/components/Icon";
+import ReportButton from "@/components/ReportButton";
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -208,6 +209,11 @@ export default function CommentsSection({
                     {timeAgo(comment.createdAt)}
                   </span>
 
+                  {!(currentUserId && String(comment.user._id) === String(currentUserId)) && (
+                    <span style={{ marginLeft: "auto" }}>
+                      <ReportButton endpoint={endpoint} targetType="comment" targetId={comment._id} isLoggedIn={isLoggedIn} />
+                    </span>
+                  )}
                   {currentUserId &&
                     String(comment.user._id) === String(currentUserId) && (
                       <button

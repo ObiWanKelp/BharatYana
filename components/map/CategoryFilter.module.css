@@ -21,3 +21,9 @@
 .sm .btn { flex: 1; justify-content: center; }
 .sm .btn { font-size: 12px; padding: 6px 6px; gap: 5px; }
 @media (max-width: 480px) { .btn { padding: 7px 11px; font-size: 13px; } }
+
+.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(122, 92, 153, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(122, 92, 153, 0); }
+}

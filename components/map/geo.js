@@ -3,6 +3,7 @@
 // four-colouring so neighbouring states never share a colour.
 import { feature, neighbors, merge } from "topojson-client";
 import { geoMercator, geoPath, geoDistance } from "d3-geo";
+import polylabel from "polylabel";
 
 const cache = new Map();
 
@@ -74,3 +75,35 @@ export function kmToPixels(projection, lngLat, km) {
 }
 
 export { geoDistance };
+
+/** Best interior point of a feature's largest polygon, in projected coordinates. */
+export function labelPoint(feature, projection) {
+  const g = feature.geometry;
+  if (!g) return null;
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+  let best = null;
+  for (const poly of polys) {
+    const rings = poly.map((ring) => ring.map((c) => projection(c)));
+    const p = polylabel(rings, 0.5);
+    if (!best || p.distance > best.distance) best = p;
+  }
+  return best ? { x: best[0], y: best[1], r: best.distance } : null;
+}
+
+/** District name labels; `fits(k)` says whether the name fits at zoom k. */
+export function districtLabels(features, projection) {
+  return features
+    .map((f) => {
+      const pt = labelPoint(f, projection);
+      const name = f.properties?.name;
+      if (!pt || !name) return null;
+      return { name, ...pt };
+    })
+    .filter(Boolean);
+}
+export const DISTRICT_FONT = 9;
+export function districtFits(label, k) {
+  // Uppercase with letter-spacing ≈ 0.68em per glyph; compare in map units.
+  const half = (label.name.length * DISTRICT_FONT * 0.68) / 2 / k;
+  return half <= label.r * 1.15 && (DISTRICT_FONT * 0.7) / k <= label.r;
+}

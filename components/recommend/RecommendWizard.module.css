@@ -69,3 +69,7 @@
 .doneIcon { width: 56px; height: 56px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--underrated-soft); color: var(--underrated); margin-bottom: 12px; }
 .progressNote { font-size: 0.88rem; color: var(--rare); }
 @media (max-width: 600px) { .options2, .options3 { grid-template-columns: 1fr; } .stage { padding: 20px; } }
+.districtLabel {
+  font: 500 9px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase;
+  fill: var(--text-muted); opacity: 0.6; pointer-events: none;
+}

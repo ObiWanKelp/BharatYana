@@ -1,0 +1,21 @@
+.wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 0.9rem; font-size: 0.82rem; }
+.back {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0.32rem 0.75rem; border-radius: 999px;
+  font-weight: 500; text-decoration: none; transition: background 0.15s ease, color 0.15s ease;
+}
+.trail { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0; padding: 0; gap: 0; }
+.trail li { display: inline-flex; align-items: center; min-width: 0; }
+.trail a, .trail span[aria-current] { text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
+.sep { margin: 0 7px; opacity: 0.5; }
+
+.dark .back { background: rgba(255, 255, 255, 0.16); color: #fff; backdrop-filter: blur(6px); }
+.dark .back:hover { background: rgba(255, 255, 255, 0.26); color: #fff; }
+.dark .trail, .dark .trail a { color: rgba(255, 255, 255, 0.72); }
+.dark .trail a:hover { color: #fff; }
+.dark .trail [aria-current] { color: #fff; }
+
+.light .back { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+.light .back:hover { background: var(--line); }
+.light .trail, .light .trail a { color: var(--text-muted); }
+.light .trail a:hover { color: var(--ink); }
+.light .trail [aria-current] { color: var(--ink); }

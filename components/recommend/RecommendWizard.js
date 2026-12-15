@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CldUploadWidget } from "next-cloudinary";
 import IndiaMap from "@/components/map/IndiaMap";
-import { loadTopo, stateFromTopo, fitProjection, geoPath } from "@/components/map/geo";
+import { loadTopo, stateFromTopo, fitProjection, geoPath, districtLabels, districtFits } from "@/components/map/geo";
 import Icon from "@/components/Icon";
 import styles from "./RecommendWizard.module.css";
 
@@ -290,11 +290,16 @@ function PinMap({ mapSlug, pin, onPin, areas }) {
     loadTopo(`/maps/states/${mapSlug}.json`).then((t) => setGeo(stateFromTopo(t)));
   }, [mapSlug]);
 
-  const { projection, outline, districts } = useMemo(() => {
+  const { projection, outline, districts, labels } = useMemo(() => {
     if (!geo) return {};
     const p = fitProjection(geo.outline, W, H, 24);
     const path = geoPath(p);
-    return { projection: p, outline: path(geo.outline), districts: geo.districts.features.map((f) => path(f)) };
+    return {
+      projection: p,
+      outline: path(geo.outline),
+      districts: geo.districts.features.map((f) => path(f)),
+      labels: districtLabels(geo.districts.features, p).filter((l) => districtFits(l, 1)),
+    };
   }, [geo]);
 
   function click(e) {
@@ -317,6 +322,11 @@ function PinMap({ mapSlug, pin, onPin, areas }) {
           <path d={outline} className={styles.stateFill} />
           {districts.map((d, i) => <path key={i} d={d} className={styles.district} />)}
           <path d={outline} className={styles.stateLine} />
+          {labels.map((l) => (
+            <text key={l.name} x={l.x} y={l.y} className={styles.districtLabel} textAnchor="middle" dominantBaseline="central">
+              {l.name}
+            </text>
+          ))}
           {areas.filter((a) => a.location).map((a) => {
             const [x, y] = projection([a.location.lng, a.location.lat]);
             return (

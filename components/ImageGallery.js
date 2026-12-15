@@ -5,6 +5,7 @@ import Image from "next/image";
 import styles from "./ImageGallery.module.css";
 import Icon from "@/components/Icon";
 import PhotoUploader from "@/components/PhotoUploader";
+import ReportButton from "@/components/ReportButton";
 
 export default function ImageGallery({
   images = [],
@@ -12,6 +13,7 @@ export default function ImageGallery({
   isLoggedIn,
   uploadEndpoint,
 }) {
+  // Community photos carry an _id and can be reported; the cover image cannot.
   const [current, setCurrent] = useState(0);
 
   const total = images.length;
@@ -43,6 +45,18 @@ export default function ImageGallery({
                 className={styles.image}
               />
             </div>
+
+            {uploadEndpoint && images[current]?._id && (
+              <div className={styles.reportSlot}>
+                <ReportButton
+                  endpoint={uploadEndpoint}
+                  targetType="photo"
+                  targetId={images[current]._id}
+                  isLoggedIn={isLoggedIn}
+                  tone="dark"
+                />
+              </div>
+            )}
 
             {total > 1 && (
               <>

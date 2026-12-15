@@ -5,6 +5,7 @@ import { getViewer, publicViewer } from "@/lib/places/visibility";
 import { getIndiaOverview } from "@/lib/places/mapData";
 import HomeExplorer from "@/components/map/HomeExplorer";
 import PlaceSearch from "@/components/PlaceSearch";
+import NearYou from "@/components/nearby/NearYou";
 import styles from "./page.module.css";
 
 // Personalised (rare places depend on who is looking), so render per request.
@@ -46,6 +47,8 @@ export default async function HomePage() {
           }}
         />
       </Suspense>
+
+      <NearYou />
 
       <section className={styles.browse} id="places">
         <PlaceSearch places={places} />

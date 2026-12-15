@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CldUploadWidget } from "next-cloudinary";
 import Icon from "@/components/Icon";
 import { parseCoords } from "@/components/DiscoveryFields";
+import ReportButton from "@/components/ReportButton";
 import styles from "./TipsSection.module.css";
 
 function timeAgo(d) {
@@ -158,10 +159,14 @@ export default function TipsSection({ endpoint, placeName, initialTips, isLogged
                     <Icon name="pin" size={13} /> Pinned spot
                   </a>
                 )}
-                {(currentUserId === t.user?._id || isAdmin) && (
+                {(currentUserId === t.user?._id || isAdmin) ? (
                   <button type="button" className={styles.remove} onClick={() => remove(t._id)}>
                     Remove
                   </button>
+                ) : (
+                  <span className={styles.remove}>
+                    <ReportButton endpoint={endpoint} targetType="tip" targetId={t._id} isLoggedIn={isLoggedIn} />
+                  </span>
                 )}
               </div>
               <p className={styles.text}>{t.text}</p>

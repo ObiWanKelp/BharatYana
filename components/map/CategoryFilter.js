@@ -8,7 +8,7 @@ export const FILTERS = [
   { id: "rare", label: "Rare" },
 ];
 
-export default function CategoryFilter({ value, onChange, size = "md" }) {
+export default function CategoryFilter({ value, onChange, size = "md", pulse }) {
   return (
     <div className={`${styles.group} ${size === "sm" ? styles.sm : ""}`} role="radiogroup" aria-label="Filter places">
       {FILTERS.map((f) => (
@@ -17,7 +17,7 @@ export default function CategoryFilter({ value, onChange, size = "md" }) {
           type="button"
           role="radio"
           aria-checked={value === f.id}
-          className={`${styles.btn} ${value === f.id ? styles.on : ""} ${styles[f.id]}`}
+          className={`${styles.btn} ${value === f.id ? styles.on : ""} ${styles[f.id]} ${pulse === f.id ? styles.pulse : ""}`}
           onClick={() => onChange(f.id)}
         >
           {f.id !== "all" && <span className={styles.dot} />}

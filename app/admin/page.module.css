@@ -147,3 +147,16 @@
 .mapGroup li { padding: 0.75rem 0; border-top: 1px solid var(--line); }
 .mapName { font-weight: 500; }
 .mapName span { font-weight: 400; color: var(--text-muted); font-size: 0.8rem; margin-left: 6px; }
+
+.reports { display: grid; gap: 12px; }
+.report {
+  display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;
+  padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.reportMain { flex: 1 1 320px; min-width: 0; }
+.reportMeta { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+.reportMeta strong { color: var(--ink); font-weight: 500; }
+.reportMeta a { color: var(--accent); }
+.reportReasons { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+.reportText { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--line); color: var(--ink); font-size: 0.9rem; }
+.reportImg { margin-top: 10px; max-width: 220px; max-height: 160px; border-radius: 8px; object-fit: cover; }

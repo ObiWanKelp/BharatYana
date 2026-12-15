@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import polylabel from "polylabel";
-import { loadTopo, statesFromTopo, fitProjection, geoPath } from "./geo";
+import { loadTopo, statesFromTopo, fitProjection, geoPath, labelPoint } from "./geo";
 import styles from "./IndiaMap.module.css";
 
 const W = 800;
@@ -25,19 +24,6 @@ const ABBR = {
 };
 const FONT = 10; // label font size in map units
 const CHAR_W = 0.62; // average uppercase glyph width as a share of font size (with letter-spacing)
-
-/** Best interior point of the largest polygon, in projected coordinates. */
-function labelPoint(feature, projection) {
-  const g = feature.geometry;
-  const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
-  let best = null;
-  for (const poly of polys) {
-    const rings = poly.map((ring) => ring.map((c) => projection(c)));
-    const p = polylabel(rings, 0.5);
-    if (!best || p.distance > best.distance) best = p;
-  }
-  return best ? { x: best[0], y: best[1], r: best.distance } : null;
-}
 
 /** Choose full name, abbreviation, or an outside label for a state. */
 function chooseLabel(slug, name, pt) {

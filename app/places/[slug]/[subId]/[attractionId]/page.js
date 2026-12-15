@@ -12,6 +12,9 @@ import RareLocked from "@/components/rare/RareLocked";
 import { getViewer, canSeeItem, serializeTips } from "@/lib/places/visibility";
 import TipsSection from "@/components/TipsSection";
 import styles from "./page.module.css";
+import Breadcrumbs from "@/components/nav/Breadcrumbs";
+import { mapSlugFor, getNearby, locationOf } from "@/lib/places/mapData";
+import NearbySection from "@/components/nearby/NearbySection";
 import Icon from "@/components/Icon";
 
 export const revalidate = 0;
@@ -70,6 +73,9 @@ export default async function AttractionPage({ params }) {
   const user = viewer.user;
   const isLoggedIn = !!user;
 
+  const here = locationOf(place, subRaw, attractionRaw);
+  const nearby = here ? await getNearby(viewer, here, { excludeIds: [attractionRaw._id], limit: 6 }) : null;
+
   const hasVisited = isLoggedIn
     ? attractionRaw.visits?.some((v) => String(v.user) === String(user.id))
     : false;
@@ -107,7 +113,7 @@ export default async function AttractionPage({ params }) {
     ...(attractionRaw.photos || [])
       .slice()
       .reverse()
-      .map((p) => ({ url: p.url })),
+      .map((p) => ({ url: p.url, _id: p._id.toString() })),
   ];
 
   return (
@@ -115,21 +121,15 @@ export default async function AttractionPage({ params }) {
       {/* ── Compact Hero ── */}
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-          <Link href={`/places/${slug}/${subId}`} className={styles.backLink}>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M12 5l-7 7 7 7" />
-            </svg>
-            Back to {subRaw.name}
-          </Link>
+          <Breadcrumbs
+            mapSlug={mapSlugFor(place)}
+            focus={String(attraction._id)}
+            trail={[
+              { label: place.name, href: `/places/${slug}` },
+              { label: subRaw.name, href: `/places/${slug}/${subId}` },
+              { label: attraction.name },
+            ]}
+          />
           <h1 className={styles.heroTitle}>{attraction.name}</h1>
           {attraction.description && (
             <p className={styles.heroDesc}>{attraction.description}</p>
@@ -226,6 +226,8 @@ export default async function AttractionPage({ params }) {
             currentUserId={user?.id || null}
             isAdmin={viewer.isAdmin}
           />
+
+          <NearbySection data={nearby} placeName={attractionRaw.name} />
 
           <div className={styles.commentsSection}>
             <CommentsSection

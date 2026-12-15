@@ -8,6 +8,9 @@ import RejectButton from "./RejectButton";
 import ApproveAttractionButton from "./ApproveAttractionButton";
 import RejectAttractionButton from "./RejectAttractionButton";
 import DiscoveryEditor from "./DiscoveryEditor";
+import ReportActions from "./ReportActions";
+import Report from "@/models/Report";
+import "@/models/User";
 import styles from "./page.module.css";
 import Icon from "@/components/Icon";
 
@@ -106,6 +109,46 @@ export default async function AdminPage() {
         ]),
     }))
     .filter((g) => g.items.length > 0);
+  // Open reports, one row per reported item (newest first).
+  const openReports = await Report.find({ status: "open" })
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .populate("reporter", "name")
+    .populate("snapshot.author", "name")
+    .lean();
+  const placeById = new Map(raw.map((p) => [p._id.toString(), p]));
+  const reportRows = [];
+  const byTarget = new Map();
+  for (const r of openReports) {
+    const key = r.targetId.toString();
+    if (byTarget.has(key)) {
+      const row = byTarget.get(key);
+      row.count += 1;
+      if (!row.reasons.includes(r.reason)) row.reasons.push(r.reason);
+      continue;
+    }
+    const place = placeById.get(r.place.toString());
+    const sub = place?.subplaces?.find((s) => s._id.toString() === r.subplace.toString());
+    const att = r.attraction && sub?.attractions?.find((a) => a._id.toString() === r.attraction.toString());
+    const row = {
+      id: r._id.toString(),
+      type: r.targetType,
+      count: 1,
+      reasons: [r.reason],
+      note: r.note || "",
+      text: r.snapshot?.text || "",
+      url: r.snapshot?.url || "",
+      author: r.snapshot?.author?.name || "Unknown",
+      reporter: r.reporter?.name || "Someone",
+      where: [att?.name, sub?.name, place?.name].filter(Boolean).join(", ") || "A place",
+      href: place && sub ? `/places/${place.slug}/${sub._id}${att ? `/${att._id}` : ""}` : null,
+      date: new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+    };
+    byTarget.set(key, row);
+    reportRows.push(row);
+  }
+  const REASON_LABEL = { spam: "Spam", offensive: "Offensive", wrong: "Wrong", privacy: "Privacy", other: "Other" };
+
   const missing = mapItems.reduce((n, g) => n + g.items.filter((i) => !i.location).length, 0);
 
   return (
@@ -122,6 +165,42 @@ export default async function AdminPage() {
           </span>
         </div>
       </div>
+
+      <section className={styles.stateGroup}>
+        <h2 className={styles.stateGroupTitle}>
+          Reports {reportRows.length > 0 && <span className={styles.count}>({reportRows.length} open)</span>}
+        </h2>
+        {reportRows.length === 0 ? (
+          <p className={styles.count}>No open reports.</p>
+        ) : (
+          <div className={styles.reports}>
+            {reportRows.map((r) => (
+              <article key={r.id} className={styles.report}>
+                <div className={styles.reportMain}>
+                  <p className={styles.reportMeta}>
+                    <strong>{r.type[0].toUpperCase() + r.type.slice(1)}</strong> by {r.author} in{" "}
+                    {r.href ? <a href={r.href} target="_blank" rel="noopener noreferrer">{r.where}</a> : r.where}
+                    {" · "}
+                    {r.count > 1 ? `${r.count} reports` : `reported by ${r.reporter}`} · {r.date}
+                  </p>
+                  <p className={styles.reportReasons}>
+                    {r.reasons.map((x) => (
+                      <span key={x} className="pill">{REASON_LABEL[x] || x}</span>
+                    ))}
+                    {r.note && <em>&ldquo;{r.note}&rdquo;</em>}
+                  </p>
+                  {r.text && <blockquote className={styles.reportText}>{r.text}</blockquote>}
+                  {r.url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.url} alt="Reported" className={styles.reportImg} />
+                  )}
+                </div>
+                <ReportActions reportId={r.id} />
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
       {groups.length === 0 ? (
         <div className="empty-state">

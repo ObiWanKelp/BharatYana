@@ -1,10 +1,11 @@
 "use client";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import IndiaMap from "./IndiaMap";
 import StateExplorer from "./StateExplorer";
 import CategoryFilter from "./CategoryFilter";
 import PlacesCarousel from "./PlacesCarousel";
+import Walkthrough, { TOUR_KEY } from "./Walkthrough";
 import styles from "./HomeExplorer.module.css";
 
 const COPY = {
@@ -24,8 +25,35 @@ export default function HomeExplorer({ initial }) {
   const params = useSearchParams();
   const [filter, setFilter] = useState("all");
   const selected = params.get("state");
+  const focus = params.get("focus");
 
   const { states, places, markers = [], viewer } = initial;
+
+  // First-visit tour: -1 = off, 0 hover, 1 open, 2 rare filter.
+  const [tour, setTour] = useState(-1);
+  const [rareTried, setRareTried] = useState(false);
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(TOUR_KEY) && !params.get("state")) setTour(0);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const endTour = useCallback(() => {
+    setTour(-1);
+    try {
+      localStorage.setItem(TOUR_KEY, "1");
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (tour >= 0 && tour < 2 && selected) setTour(2);
+  }, [selected, tour]);
+  const pickFilter = useCallback(
+    (f) => {
+      setFilter(f);
+      if (tour === 2 && f === "rare") setRareTried(true);
+    },
+    [tour],
+  );
 
   // If we pushed the ?state= entry ourselves, closing goes back so the
   // browser's back button and the close button agree.
@@ -80,7 +108,7 @@ export default function HomeExplorer({ initial }) {
             Hover over a state to see what&apos;s there, then click (or tap) to explore.
           </p>
           <div className={styles.filters}>
-            <CategoryFilter value={filter} onChange={setFilter} />
+            <CategoryFilter value={filter} onChange={pickFilter} pulse={tour === 2 && !rareTried ? "rare" : undefined} />
           </div>
           <dl className={styles.numbers}>
             <div><dt>{totals.places}</dt><dd>places shared</dd></div>
@@ -94,7 +122,10 @@ export default function HomeExplorer({ initial }) {
             </p>
           )}
         </div>
-        <div className={styles.mapCol}>
+        <div
+          className={styles.mapCol}
+          onPointerOver={(e) => tour === 0 && e.target.tagName === "path" && setTour(1)}
+        >
           <IndiaMap states={states} markers={markers} filter={filter} selected={selected} onSelect={openState} />
           <p className={styles.credit}>Boundaries as officially depicted by the Government of India. Data: DataMeet.</p>
         </div>
@@ -122,9 +153,21 @@ export default function HomeExplorer({ initial }) {
           mapSlug={selected}
           stateName={selectedName}
           filter={filter}
-          onFilter={setFilter}
+          onFilter={pickFilter}
+          pulse={tour === 2 && !rareTried ? "rare" : undefined}
           onClose={closeState}
           viewer={viewer}
+          focus={focus}
+        />
+      )}
+
+      {tour >= 0 && (
+        <Walkthrough
+          step={tour}
+          rareTried={rareTried}
+          viewer={viewer}
+          onSkip={endTour}
+          onNext={() => setTour((t) => t + 1)}
         />
       )}
     </>

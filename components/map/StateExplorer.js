@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { zoom as d3zoom, zoomIdentity } from "d3-zoom";
 import { select } from "d3-selection";
-import { loadTopo, stateFromTopo, fitProjection, geoPath, kmToPixels } from "./geo";
+import { loadTopo, stateFromTopo, fitProjection, geoPath, kmToPixels, districtLabels, districtFits } from "./geo";
 import CategoryFilter from "./CategoryFilter";
 import PlacePreviewCard from "./PlacePreviewCard";
 import styles from "./StateExplorer.module.css";
@@ -16,7 +16,7 @@ const H = 680;
  * Large centred overlay for one state: boundary, districts, cities and
  * place markers. The India map stays behind it, blurred and dimmed.
  */
-export default function StateExplorer({ mapSlug, stateName, filter, onFilter, onClose, viewer }) {
+export default function StateExplorer({ mapSlug, stateName, filter, onFilter, onClose, viewer, focus, pulse }) {
   const router = useRouter();
   const [geo, setGeo] = useState(null);
   const [data, setData] = useState(null);
@@ -72,7 +72,7 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
     };
   }, []);
 
-  const { projection, outlineD, districtDs } = useMemo(() => {
+  const { projection, outlineD, districtDs, districtLbls } = useMemo(() => {
     if (!geo) return {};
     const p = fitProjection(geo.outline, W, H, 40);
     const path = geoPath(p);
@@ -80,6 +80,7 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
       projection: p,
       outlineD: path(geo.outline),
       districtDs: geo.districts.features.map((f) => ({ name: f.properties.name, d: path(f) })),
+      districtLbls: districtLabels(geo.districts.features, p),
     };
   }, [geo]);
 
@@ -112,6 +113,11 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
     svg.call(z).call(z.transform, zoomIdentity);
     return () => svg.on(".zoom", null);
   }, [projection]);
+
+  // Coming back from a place page: reopen that place's preview card.
+  useEffect(() => {
+    if (focus && data?.items?.some((i) => i.id === focus)) setActive(focus);
+  }, [focus, data]);
 
   const zoomBy = (f) => zoomRef.current && select(svgRef.current).transition().duration(300).call(zoomRef.current.scaleBy, f);
 
@@ -200,6 +206,23 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
                   </path>
                 ))}
                 <path d={outlineD} className={styles.stateLine} />
+
+                {/* District names: shown when they fit at the current zoom */}
+                {districtLbls
+                  .filter((l) => districtFits(l, k))
+                  // Skip names that would collide with a city or place label.
+                  .filter((l) => ![...refCities, ...placed].some((c) => Math.abs(c.x - l.x) * k < 70 && Math.abs(c.y - l.y) * k < 16))
+                  .map((l) => (
+                    <text
+                      key={l.name}
+                      transform={`translate(${l.x},${l.y}) scale(${1 / k})`}
+                      className={styles.districtLabel}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                    >
+                      {l.name}
+                    </text>
+                  ))}
 
                 {/* Reference cities */}
                 {refCities.map((c) => (
@@ -319,7 +342,7 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
             </div>
           )}
 
-          <CategoryFilter value={filter} onChange={onFilter} size="sm" />
+          <CategoryFilter value={filter} onChange={onFilter} size="sm" pulse={pulse} />
 
           <ul className={styles.list}>
             {data && items.length === 0 && (

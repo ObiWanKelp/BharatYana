@@ -7,6 +7,8 @@ import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import RatingWidget from "@/components/RatingWidget";
 import AddRecommendationForm from "@/components/AddRecommendationForm";
 import styles from "./page.module.css";
+import Breadcrumbs from "@/components/nav/Breadcrumbs";
+import { mapSlugFor } from "@/lib/places/mapData";
 import Icon from "@/components/Icon";
 
 export const revalidate = 30;
@@ -68,9 +70,7 @@ export default async function PlacePage({ params }) {
         )}
         <div className={styles.heroOverlay} />
         <div className={styles.heroContent}>
-          <Link href="/" className={styles.breadcrumb}>
-            ← Back to Home
-          </Link>
+          <Breadcrumbs mapSlug={mapSlugFor(place)} trail={[{ label: place.name }]} />
           <h1 className={styles.placeName}>{place.name}</h1>
           {place.description && (
             <p className={styles.placeDesc}>{place.description}</p>

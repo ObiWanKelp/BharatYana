@@ -18,6 +18,7 @@ import styles from "./page.module.css";
 import Breadcrumbs from "@/components/nav/Breadcrumbs";
 import { mapSlugFor, getNearby, locationOf } from "@/lib/places/mapData";
 import NearbySection from "@/components/nearby/NearbySection";
+import { serializeComment } from "@/lib/places/comments";
 import Icon from "@/components/Icon";
 
 export const revalidate = 0;
@@ -90,19 +91,7 @@ export default async function SubplacePage({ params }) {
     totalRatings: raw.totalRatings || 0,
     totalVisits: raw.visits?.length || 0,
     totalFavourites: raw.favourites?.length || 0,
-    comments: (raw.comments || [])
-      .slice()
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .map((c) => ({
-        _id: c._id.toString(),
-        text: c.text,
-        createdAt: c.createdAt,
-        user: {
-          _id: c.user?._id?.toString() || c.user?.toString(),
-          name: c.user?.name || "User",
-          picture: c.user?.picture || null,
-        },
-      })),
+    comments: (raw.comments || []).map((c) => serializeComment(c, viewer.user?.id)),
   };
 
   // Approved attractions ("places to visit") within this subplace.

@@ -26,6 +26,7 @@ const PATHS = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  reply: <path d="M10 8L5 12.5 10 17M5.5 12.5H14a5 5 0 0 1 5 5V19" />,
   flag: <path d="M5 21V4m0 0h11l-2 4 2 4H5" />,
   locate: (
     <>

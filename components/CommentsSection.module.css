@@ -265,3 +265,34 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ── Threads ── */
+.thread { list-style: none; }
+.comment { display: flex; gap: 0.7rem; align-items: stretch; }
+.rail { display: flex; flex-direction: column; align-items: center; flex: none; }
+.ghost { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); display: block; }
+.line {
+  flex: 1; width: 13px; margin-top: 6px; border: 0; padding: 0; cursor: pointer; background:
+    linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat;
+}
+.line:hover { background-image: linear-gradient(var(--accent), var(--accent)); }
+.commentBody { flex: 1; min-width: 0; }
+.replies { list-style: none; margin: 0.9rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.9rem; }
+.flat { margin-left: -2.6rem; }
+.actions { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; flex-wrap: wrap; }
+.action {
+  display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; border-radius: 999px;
+  padding: 3px 8px; margin-left: -8px; margin-right: 8px; font: inherit; font-size: 0.78rem; color: var(--text-muted); cursor: pointer;
+}
+.action:hover { background: var(--surface-2); color: var(--ink); }
+.liked { color: var(--accent); }
+.liked:hover { color: var(--accent); }
+.deletedText { color: var(--text-muted); font-style: italic; }
+.expand { background: none; border: 0; padding: 0; font: inherit; font-size: 0.75rem; color: var(--accent); cursor: pointer; }
+.replyBox { margin-top: 0.6rem; }
+.cancelBtn { background: none; border: 0; font: inherit; font-size: 0.82rem; color: var(--text-muted); cursor: pointer; }
+.sort { margin-left: auto; display: inline-flex; gap: 2px; background: var(--surface-2); border-radius: 999px; padding: 3px; }
+.sort button { background: none; border: 0; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 0.78rem; color: var(--text-muted); cursor: pointer; }
+.sort .sortOn { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+
+.formFooter { justify-content: flex-end; }

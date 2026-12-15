@@ -12,7 +12,12 @@ const ratingSchema = new mongoose.Schema(
 const commentSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    text: { type: String, required: true, trim: true, maxlength: 500 },
+    text: { type: String, required: true, trim: true, maxlength: 1000 },
+    // Replies point at the comment they answer; top-level comments have none.
+    parent: { type: mongoose.Schema.Types.ObjectId, default: undefined },
+    likes: { type: [mongoose.Schema.Types.ObjectId], default: undefined },
+    // A deleted comment that still has replies keeps its place in the thread.
+    deleted: { type: Boolean, default: undefined },
   },
   { timestamps: true },
 );

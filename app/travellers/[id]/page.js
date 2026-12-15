@@ -42,7 +42,7 @@ export default async function TravellerPage({ params }) {
             </div>
             {isMe ? (
               <Link href="/account" className={styles.editPic}>
-                {p.picture ? "Change picture" : "Add picture"}
+                {p.picture ? "Change picture" : "Add picture"} · Account
               </Link>
             ) : (
               p.picture && (

@@ -27,7 +27,7 @@ export default async function Navbar() {
         </Link>
 
         <ul className={styles.links}>
-          <li>
+          <li className={styles.desktopOnly}>
             <Link href="/">Home</Link>
           </li>
 
@@ -62,7 +62,7 @@ export default async function Navbar() {
               <li>
                 <Link href={`/travellers/${user.id}`}>Profile</Link>
               </li>
-              <li>
+              <li className={styles.desktopOnly}>
                 <Link href="/account">Account</Link>
               </li>
               {viewer.isAdmin && (
@@ -72,7 +72,7 @@ export default async function Navbar() {
                   </Link>
                 </li>
               )}
-              <li>
+              <li className={styles.desktopOnly}>
                 <LogoutButton />
               </li>
             </>

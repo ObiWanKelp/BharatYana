@@ -92,3 +92,9 @@
   .ctaLong { display: none; }
   .ctaShort { display: inline; }
 }
+
+/* Phones: keep the bar on one line. Account and logout live on the profile/account pages. */
+@media (max-width: 760px) {
+  .desktopOnly { display: none; }
+  .links { gap: 0.15rem; }
+}

@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
-import { getCurrentUser } from "@/lib/getCurrentUser";
 import RatingWidget from "@/components/RatingWidget";
 import SubplaceActions from "@/components/SubplaceActions";
 import CommentsSection from "@/components/CommentsSection";
 import ImageGallery from "@/components/ImageGallery";
+import RareLocked from "@/components/rare/RareLocked";
+import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import styles from "./page.module.css";
 
 export const revalidate = 0;
@@ -26,6 +27,10 @@ export async function generateMetadata({ params }) {
     (a) => a._id.toString() === attractionId && a.status === "approved",
   );
   if (!attraction) return { title: "Not found" };
+  const viewer = await getViewer();
+  if (!canSeeItem(sub, viewer) || !canSeeItem(attraction, viewer)) {
+    return { title: `A rare place in ${place.name} — Truly Indian` };
+  }
   return {
     title: `${attraction.name} — ${sub.name} — ${place.name} — Truly Indian`,
     description:
@@ -54,7 +59,12 @@ export default async function AttractionPage({ params }) {
   );
   if (!attractionRaw) notFound();
 
-  const user = await getCurrentUser();
+  const viewer = await getViewer();
+  if (!canSeeItem(subRaw, viewer) || !canSeeItem(attractionRaw, viewer)) {
+    return <RareLocked viewer={viewer} stateName={place.name} stateSlug={slug} />;
+  }
+
+  const user = viewer.user;
   const isLoggedIn = !!user;
 
   const hasVisited = isLoggedIn

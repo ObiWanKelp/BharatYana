@@ -3,6 +3,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
+import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 
 export async function POST(request, { params }) {
@@ -44,6 +45,14 @@ export async function POST(request, { params }) {
       { message: "Attraction not found." },
       { status: 404 },
     );
+  }
+
+  // Locked rare places behave as if they don\'t exist.
+  {
+    const viewer = await getViewer();
+    if (!canSeeItem(subplace, viewer) || !canSeeItem(attraction, viewer)) {
+      return NextResponse.json({ message: "Attraction not found." }, { status: 404 });
+    }
   }
 
   const existingVisitIndex = attraction.visits.findIndex(

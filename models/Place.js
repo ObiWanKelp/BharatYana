@@ -31,6 +31,51 @@ const favouriteSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// GeoJSON point. Coordinates are [longitude, latitude].
+const pointSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ["Point"], default: "Point" },
+    coordinates: {
+      type: [Number],
+      validate: {
+        validator: (c) =>
+          c.length === 2 &&
+          c[0] >= -180 && c[0] <= 180 &&
+          c[1] >= -90 && c[1] <= 90,
+        message: "coordinates must be [lng, lat]",
+      },
+    },
+  },
+  { _id: false },
+);
+
+const tipSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    text: { type: String, required: true, trim: true, maxlength: 500 },
+  },
+  { timestamps: true },
+);
+
+// Fields shared by cities (subplaces) and attractions for map discovery.
+// All are optional with safe defaults, so existing documents keep working.
+//
+// SECURITY: for category "rare", `location` holds the exact spot and must never
+// be sent to a user who hasn't unlocked rare places. Always serialize through
+// lib/places/visibility.js. `approxLocation` is a randomly offset point that is
+// generated once and stored, so repeated requests can't be averaged to find
+// the real spot.
+const discoveryFields = {
+  category: {
+    type: String,
+    enum: ["popular", "underrated", "rare"],
+    default: "popular",
+  },
+  location: { type: pointSchema, default: undefined },
+  approxLocation: { type: pointSchema, default: undefined },
+  tips: [tipSchema],
+};
+
 // An attraction lives inside a subplace (e.g. a specific monument/spot within a city).
 const attractionSchema = new mongoose.Schema(
   {
@@ -52,6 +97,8 @@ const attractionSchema = new mongoose.Schema(
     comments: [commentSchema],
     visits: [visitSchema],
     favourites: [favouriteSchema],
+
+    ...discoveryFields,
 
     photos: [
       {
@@ -90,6 +137,16 @@ const subPlaceSchema = new mongoose.Schema(
     comments: [commentSchema],
     visits: [visitSchema],
     favourites: [favouriteSchema],
+
+    ...discoveryFields,
+
+    photos: [
+      {
+        url: { type: String, required: true },
+        uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
 
     attractions: [attractionSchema],
   },

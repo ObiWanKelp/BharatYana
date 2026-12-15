@@ -1,6 +1,7 @@
 // app/api/places/[slug]/subplaces/[subId]/rate/route.js
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
+import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 import mongoose from "mongoose";
 
@@ -34,6 +35,11 @@ export async function POST(req, { params }) {
   const sub = place.subplaces.id(subId);
 
   if (!sub || sub.status !== "approved") {
+    return Response.json({ message: "Subplace not found" }, { status: 404 });
+  }
+
+  // Locked rare places behave as if they don\'t exist.
+  if (!canSeeItem(sub, await getViewer())) {
     return Response.json({ message: "Subplace not found" }, { status: 404 });
   }
 

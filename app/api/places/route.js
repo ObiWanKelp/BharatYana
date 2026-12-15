@@ -2,6 +2,8 @@
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
 import { getCurrentUser } from "@/lib/getCurrentUser";
+import { parseDiscoveryInput } from "@/lib/places/input";
+import { makeApproxLocation } from "@/lib/places/visibility";
 
 /* GET /api/places -> all approved places (public) */
 export async function GET() {
@@ -21,7 +23,8 @@ export async function POST(req) {
     return Response.json({ message: "Login required" }, { status: 401 });
   }
 
-  const { stateSlug, name, image, description } = await req.json();
+  const body = await req.json();
+  const { stateSlug, name, image, description } = body;
   if (!stateSlug || !name) {
     return Response.json(
       { message: "Missing required fields" },
@@ -46,6 +49,12 @@ export async function POST(req) {
     );
   }
 
+  const discovery = parseDiscoveryInput(body);
+  if (!discovery.ok) {
+    return Response.json({ message: discovery.message }, { status: 400 });
+  }
+  const { category, location } = discovery.value;
+
   const updated = await Place.findOneAndUpdate(
     { slug: stateSlug, status: "approved" },
     {
@@ -56,6 +65,8 @@ export async function POST(req) {
           description: trimmedDescription,
           createdBy: user.id,
           status: "pending",
+          ...(category && { category }),
+          ...(location && { location, approxLocation: makeApproxLocation(location) }),
         },
       },
     },

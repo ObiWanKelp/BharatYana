@@ -3,6 +3,8 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
+import { getViewer, canSeeItem } from "@/lib/places/visibility";
+import { parseDiscoveryInput, applyDiscovery } from "@/lib/places/input";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 
 export async function POST(request, { params }) {
@@ -41,6 +43,11 @@ export async function POST(request, { params }) {
     );
   }
 
+  const discovery = parseDiscoveryInput(body);
+  if (!discovery.ok) {
+    return NextResponse.json({ message: discovery.message }, { status: 400 });
+  }
+
   await connectDB();
 
   const place = await Place.findOne({
@@ -61,6 +68,10 @@ export async function POST(request, { params }) {
     );
   }
 
+  if (!canSeeItem(subplace, await getViewer())) {
+    return NextResponse.json({ message: "City/area not found." }, { status: 404 });
+  }
+
   subplace.attractions.push({
     name,
     description,
@@ -69,9 +80,10 @@ export async function POST(request, { params }) {
     status: "pending",
   });
 
-  await place.save();
-
   const attraction = subplace.attractions[subplace.attractions.length - 1];
+  applyDiscovery(attraction, discovery.value);
+
+  await place.save();
 
   return NextResponse.json(
     {

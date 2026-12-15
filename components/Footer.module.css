@@ -21,7 +21,7 @@
   color: var(--ink);
   margin-bottom: 0.4rem;
 }
-.brand span { color: var(--accent); margin-left: 1px; }
+.brand span { color: var(--accent); }
 .tagline { font-size: 0.875rem; }
 .links { display: flex; flex-direction: column; gap: 0.5rem; text-align: right; }
 .links a { font-size: 0.875rem; color: var(--text-muted); transition: color 0.15s; }

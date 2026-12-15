@@ -1,10 +1,11 @@
+import { BRAND, titled } from "@/lib/brand";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GoogleProvider from "@/components/GoogleProvider";
 
 export const metadata = {
-  title: "Truly Indian — Discover India's Hidden Gems",
+  title: `${BRAND.name} — ${BRAND.tagline}`,
   description:
     "A community-driven travel guide to India's most remarkable places — from iconic cities to secret corners.",
 };

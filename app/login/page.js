@@ -1,4 +1,5 @@
 "use client";
+import { BRAND, titled } from "@/lib/brand";
 import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import { useRouter } from "next/navigation";
@@ -51,7 +52,7 @@ export default function LoginPage() {
         <div className={styles.header}>
           <div className={styles.icon}><Icon name="compass" size={30} strokeWidth={1.4} /></div>
           <h1>Welcome back</h1>
-          <p>Sign in to your Truly Indian account</p>
+          <p>Sign in to your {BRAND.name} account</p>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}

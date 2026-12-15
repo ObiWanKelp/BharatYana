@@ -1,3 +1,4 @@
+import { BRAND, titled } from "@/lib/brand";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,8 +20,8 @@ export async function generateMetadata({ params }) {
   const place = await Place.findOne({ slug }).lean();
   if (!place) return { title: "Place not found" };
   return {
-    title: `${place.name} — Truly Indian`,
-    description: place.description || `Explore ${place.name} on Truly Indian.`,
+    title: titled(place.name),
+    description: place.description || `Explore ${place.name} on ${BRAND.name}.`,
   };
 }
 

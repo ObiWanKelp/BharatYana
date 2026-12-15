@@ -1,3 +1,4 @@
+import { BRAND, titled } from "@/lib/brand";
 import Link from "next/link";
 import styles from "./Footer.module.css";
 
@@ -7,7 +8,7 @@ export default function Footer() {
       <div className={styles.inner}>
         <div>
           <div className={styles.brand}>
-            Truly<span>Indian</span>
+            {BRAND.first}<span>{BRAND.second}</span>
           </div>
           <p className={styles.tagline}>
             Community-driven travel guide to India's finest places.
@@ -23,7 +24,7 @@ export default function Footer() {
 
       <div className={styles.bottom}>
         <span>
-          © {new Date().getFullYear()} TrulyIndian. All rights reserved.
+          © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
         </span>
         <span>Made for Incredible India</span>
       </div>

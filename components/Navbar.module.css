@@ -37,7 +37,7 @@
 
 .logo span {
   color: var(--accent);
-  margin-left: 1px;
+  margin-left: 0;
 }
 
 .links {

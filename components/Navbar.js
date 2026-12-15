@@ -1,3 +1,4 @@
+import { BRAND, titled } from "@/lib/brand";
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { getViewer } from "@/lib/places/visibility";
@@ -23,7 +24,7 @@ export default async function Navbar() {
     <nav className={styles.nav}>
       <div className={styles.inner}>
         <Link href="/" className={styles.logo}>
-          Truly<span>Indian</span>
+          {BRAND.first}<span>{BRAND.second}</span>
         </Link>
 
         <ul className={styles.links}>

@@ -1,3 +1,4 @@
+import { BRAND, titled } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/getCurrentUser";
@@ -10,7 +11,7 @@ import User from "@/models/User";
 import ProfilePictureEditor from "@/components/account/ProfilePictureEditor";
 import { VerifyEmailNotice, LogoutEverywhere } from "@/components/account/AccountSecurity";
 
-export const metadata = { title: "My Account — Truly Indian" };
+export const metadata = { title: titled("My Account") };
 
 export default async function AccountPage() {
   const user = await getCurrentUser();

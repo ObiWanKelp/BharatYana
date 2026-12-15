@@ -1,3 +1,4 @@
+import { BRAND, titled } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   await connectDB();
   const p = await getTravellerProfile(id, await getViewer());
-  return { title: p ? `${p.name} — Traveller — Truly Indian` : "Traveller not found" };
+  return { title: p ? titled(`${p.name} — Traveller`) : "Traveller not found" };
 }
 
 export default async function TravellerPage({ params }) {

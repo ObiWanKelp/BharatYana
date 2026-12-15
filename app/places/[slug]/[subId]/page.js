@@ -1,4 +1,5 @@
 // app/places/[slug]/[subId]/page.js
+import { BRAND, titled } from "@/lib/brand";
 import "@/models/User";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -33,10 +34,10 @@ export async function generateMetadata({ params }) {
   );
   if (!sub) return { title: "Not found" };
   if (!canSeeItem(sub, await getViewer())) {
-    return { title: `A rare place in ${place.name} — Truly Indian` };
+    return { title: titled(`A rare place in ${place.name}`) };
   }
   return {
-    title: `${sub.name} — ${place.name} — Truly Indian`,
+    title: titled(`${sub.name} — ${place.name}`),
     description: sub.description || `Explore ${sub.name} in ${place.name}.`,
   };
 }

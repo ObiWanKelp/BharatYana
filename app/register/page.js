@@ -1,4 +1,5 @@
 "use client";
+import { BRAND, titled } from "@/lib/brand";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -51,7 +52,7 @@ export default function RegisterPage() {
         <div className={styles.header}>
           <div className={styles.icon}><Icon name="compass" size={30} strokeWidth={1.4} /></div>
           <h1>Join the community</h1>
-          <p>Create your Truly Indian account</p>
+          <p>Create your {BRAND.name} account</p>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}

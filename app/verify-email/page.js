@@ -1,9 +1,10 @@
+import { BRAND, titled } from "@/lib/brand";
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { consumeVerificationToken } from "@/lib/accountTokens";
 import styles from "../auth.module.css";
 
-export const metadata = { title: "Confirm your email — Truly Indian", robots: { index: false } };
+export const metadata = { title: titled("Confirm your email"), robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function VerifyEmailPage({ searchParams }) {

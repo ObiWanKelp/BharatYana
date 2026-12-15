@@ -1,3 +1,4 @@
+import { BRAND, titled } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import { connectDB } from "@/lib/db";
@@ -16,7 +17,7 @@ import "@/models/User";
 import styles from "./page.module.css";
 import Icon from "@/components/Icon";
 
-export const metadata = { title: "Admin Panel — Truly Indian" };
+export const metadata = { title: titled("Admin Panel") };
 export const revalidate = 0; // always fresh
 
 export default async function AdminPage() {

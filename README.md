@@ -1,6 +1,6 @@
-# TrulyIndian
+# BharatYana
 
-TrulyIndian is a travel discovery platform built to help people explore places across India. Users can discover destinations, browse places by state, read reviews, share ratings, and save places they would like to visit.
+BharatYana (formerly TrulyIndian) is a travel discovery platform built to help people explore places across India. Users can discover destinations, browse places by state, read reviews, share ratings, and save places they would like to visit.
 
 The project combines a responsive frontend with a backend that handles authentication, data management, and user interactions.
 
@@ -41,7 +41,7 @@ truly-indian/
 
 ## About
 
-TrulyIndian was built as a full-stack project to bring destination discovery and travel experiences together in one place. It focuses on making it easier to explore India's diverse destinations while providing the functionality needed for users to contribute and manage travel-related content.
+BharatYana was built as a full-stack project to bring destination discovery and travel experiences together in one place. It focuses on making it easier to explore India's diverse destinations while providing the functionality needed for users to contribute and manage travel-related content.
 
 ## Interactive map
 
@@ -73,6 +73,8 @@ The seed script refuses to run against anything other than localhost.
 ## Accounts and email
 
 - **Sessions.** Each login creates a row in the `sessions` collection; the cookie's token names it. Logging out deletes the row, so a copied cookie stops working (other server instances notice within about 20 seconds). "Log out of all devices" on the account page and a password reset delete every session of that user. Rows expire on their own after 7 days.
-- **Email.** Set `BREVO_API_KEY` (or `RESEND_API_KEY`), `EMAIL_FROM` (a sender address verified with that provider, e.g. `Truly Indian <you@example.com>`) and `APP_URL` (e.g. `https://truly-indian.vercel.app`). With email configured, new email/password accounts must click a confirmation link before they can post, rate, comment or upload, and "Forgot your password?" sends a one-hour reset link. Without it, verification is off and password reset says it isn't available. Locally, `EMAIL_DEV_LOG=1` prints emails to the server console instead.
+- **Email.** Set `BREVO_API_KEY` (or `RESEND_API_KEY`), `EMAIL_FROM` (a sender address verified with that provider, e.g. `BharatYana <you@example.com>`) and `APP_URL` (e.g. `https://truly-indian.vercel.app`). With email configured, new email/password accounts must click a confirmation link before they can post, rate, comment or upload, and "Forgot your password?" sends a one-hour reset link. Without it, verification is off and password reset says it isn't available. Locally, `EMAIL_DEV_LOG=1` prints emails to the server console instead.
 - Accounts created before verification existed count as verified. Google sign-ins are verified by Google.
 
+
+The site name lives in `lib/brand.js`; change it there to rename the site.

@@ -1,4 +1,5 @@
 // app/places/[slug]/[subId]/[attractionId]/page.js
+import { BRAND, titled } from "@/lib/brand";
 import "@/models/User";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -35,10 +36,10 @@ export async function generateMetadata({ params }) {
   if (!attraction) return { title: "Not found" };
   const viewer = await getViewer();
   if (!canSeeItem(sub, viewer) || !canSeeItem(attraction, viewer)) {
-    return { title: `A rare place in ${place.name} — Truly Indian` };
+    return { title: titled(`A rare place in ${place.name}`) };
   }
   return {
-    title: `${attraction.name} — ${sub.name} — ${place.name} — Truly Indian`,
+    title: titled(`${attraction.name} — ${sub.name} — ${place.name}`),
     description:
       attraction.description ||
       `Explore ${attraction.name} in ${sub.name}, ${place.name}.`,

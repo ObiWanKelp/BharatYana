@@ -1,3 +1,4 @@
+import { BRAND, titled } from "@/lib/brand";
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { getViewer, publicViewer } from "@/lib/places/visibility";
@@ -5,7 +6,7 @@ import { getIndiaOverview } from "@/lib/places/mapData";
 import RecommendWizard from "@/components/recommend/RecommendWizard";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Recommend a place — Truly Indian" };
+export const metadata = { title: titled("Recommend a place") };
 
 export default async function RecommendPage() {
   await connectDB();

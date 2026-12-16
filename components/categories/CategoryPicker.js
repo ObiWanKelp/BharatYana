@@ -11,8 +11,8 @@ import styles from "./categories.module.css";
 export default function CategoryPicker({ value, onChange, id = "place-category", disabled, allowNone = false, required = false }) {
   const current = placeCategory(value);
   return (
-    <div className={styles.picker}>
-      <span className={styles.pickerIcon} aria-hidden>{current ? current.icon : "🏷️"}</span>
+    <div className={`${styles.picker} ${current ? styles.pickerHasIcon : ""}`}>
+      {current && <span className={styles.pickerIcon} aria-hidden>{current.icon}</span>}
       <select
         id={id}
         value={current ? current.id : value === "none" ? "none" : ""}

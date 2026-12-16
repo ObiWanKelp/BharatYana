@@ -6,37 +6,14 @@
   background: var(--bg, #f8f7f4);
 }
 
-/* ── Hero ── */
+/* ── Hero: an inset night panel, like the home page's carousel ── */
 .hero {
-  background: linear-gradient(135deg, #2A2520 0%, #4A3B2F 45%, #7A4A30 100%);
-  padding: 2.5rem 1.25rem 3rem;
+  background: var(--night);
+  margin: 0 var(--frame);
+  border-radius: var(--radius-lg);
+  padding: clamp(2rem, 5vw, 3.5rem) 1.25rem clamp(2.25rem, 5vw, 3.75rem);
   position: relative;
   overflow: hidden;
-}
-
-/* Subtle texture rings */
-.hero::before {
-  content: "";
-  position: absolute;
-  right: -80px;
-  top: -80px;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  pointer-events: none;
-}
-
-.hero::after {
-  content: "";
-  position: absolute;
-  right: -40px;
-  top: -40px;
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  pointer-events: none;
 }
 
 .heroInner {
@@ -65,20 +42,20 @@
 }
 
 .heroTitle {
-  font-size: clamp(1.9rem, 5vw, 2.8rem);
-  font-weight: 800;
+  font-size: clamp(2.6rem, 7vw, 4.5rem);
+  font-weight: 300;
   color: #ffffff;
-  margin: 0;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  margin: 0.25rem 0 0;
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 
 .heroDesc {
   color: rgba(255, 255, 255, 0.72);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 1.1rem;
+  line-height: 1.6;
   margin: 0;
-  max-width: 520px;
+  max-width: 560px;
 }
 
 /* ── Main body ── */
@@ -204,8 +181,8 @@
 .blockLabel {
   font-size: 0.7rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  
+  letter-spacing: 0.01em;
   color: #aaa;
   margin: 0;
 }

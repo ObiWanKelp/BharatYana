@@ -163,7 +163,6 @@ export default function HomeExplorer({ initial }) {
     <>
       <section className={`${styles.hero} ${selected ? styles.behind : ""}`} aria-hidden={selected ? true : undefined}>
         <div className={styles.intro}>
-          <p className={styles.eyebrow}>{BRAND.name}</p>
           <h1 className={styles.title}>
             Discover India <em>beyond</em> the guidebook.
           </h1>

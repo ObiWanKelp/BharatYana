@@ -1,9 +1,8 @@
 "use client";
 import { useState, useMemo } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import StateCarousel from "./StateCarousel";
 import styles from "./PlaceSearch.module.css";
+import PlaceCard from "./PlaceCard";
 import cardStyles from "./PlaceCard.module.css";
 import Icon from "@/components/Icon";
 import TypeFilter from "@/components/categories/TypeFilter";
@@ -65,15 +64,14 @@ export default function PlaceSearch({ places }) {
 
   return (
     <>
-      {/* ── Carousel ── */}
-      <StateCarousel
-        places={places}
-        onStateSelect={setActiveState}
-        activeState={activeState}
-      />
-
       {/* ── Search bar ── */}
       <div className={styles.searchSection}>
+        <div className={styles.head}>
+          <h2 className={styles.title}>Browse by state</h2>
+          <p className={styles.sub}>
+            {places.length} states and union territories. Search a town, a dish, a fort or a kind of place.
+          </p>
+        </div>
         <div className={styles.searchWrap}>
           <span className={styles.icon} aria-hidden>
             <Icon name="search" size={18} />
@@ -101,6 +99,8 @@ export default function PlaceSearch({ places }) {
             <TypeFilter value={type} onChange={setType} counts={typeCounts} />
           </div>
         )}
+
+        <StateCarousel places={places} onStateSelect={setActiveState} activeState={activeState} />
 
         {/* active filter chips + count */}
         {isFiltering && (
@@ -139,48 +139,14 @@ export default function PlaceSearch({ places }) {
       </div>
 
       {/* ── Results grid ── */}
-      <section style={{ padding: "2rem 0 4rem" }} id="places">
+      <section className={styles.results}>
         <div className="container">
-          {!isFiltering && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                justifyContent: "space-between",
-                marginBottom: "2rem",
-                flexWrap: "wrap",
-                gap: "0.5rem",
-              }}
-            >
-              <h2 style={{ position: "relative" }}>
-                Browse by State
-                <span
-                  style={{
-                    display: "block",
-                    width: 48,
-                    height: 3,
-                    background: "var(--terracotta)",
-                    borderRadius: 2,
-                    marginTop: "0.4rem",
-                  }}
-                />
-              </h2>
-              {places.length > 0 && (
-                <span
-                  style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}
-                >
-                  {places.length} place{places.length !== 1 ? "s" : ""}
-                </span>
-              )}
-            </div>
-          )}
-
           {results.length === 0 ? (
             <div className="empty-state">
               <p>No places match your search. Try a different keyword.</p>
             </div>
           ) : (
-            <div className="grid-cards">
+            <div className={cardStyles.grid}>
               {results.map((place) => (
                 <ResultCard
                   key={place._id}
@@ -197,58 +163,29 @@ export default function PlaceSearch({ places }) {
   );
 }
 
-// Extended PlaceCard that also shows matched sub-place names when searching
+// State tile that also shows matched place names when searching
 function ResultCard({ place, matchedSubs, query }) {
   return (
-    <Link href={`/places/${place.slug}`} className={cardStyles.card}>
-      <div className={cardStyles.imageWrap}>
-        {place.image ? (
-          <Image
-            src={place.image}
-            alt={place.name}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className={styles.image}
-          />
-        ) : (
-          <div className={cardStyles.placeholder}><Icon name="compass" size={30} strokeWidth={1.2} /></div>
-        )}
-      </div>
-
-      <div className={cardStyles.body}>
-        <h3 className={cardStyles.name}>
-          <Highlight text={place.name} query={query} />
-        </h3>
-        {place.description && (
-          <p className={cardStyles.desc}>{place.description}</p>
-        )}
-
-        {/* show matched sub-place names */}
-        {matchedSubs.length > 0 && (
-          <div
-            style={{
-              marginTop: "0.5rem",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.3rem",
-            }}
-          >
-            {matchedSubs.map((s) => (
-              <span key={s._id} className={styles.matchTag}>
-                {placeCategory(s.placeCategory) ? (
-                  <span aria-hidden>{placeCategory(s.placeCategory).icon}</span>
-                ) : (
-                  <Icon name="pin" size={14} />
-                )}{" "}
-                <Highlight text={s.name} query={query} />
-              </span>
-            ))}
-          </div>
-        )}
-
-        <span className={cardStyles.cta}>Explore</span>
-      </div>
-    </Link>
+    <PlaceCard
+      place={place}
+      name={<Highlight text={place.name} query={query} />}
+      count={(place.subplaces || []).length}
+    >
+      {matchedSubs.length > 0 && (
+        <div className={cardStyles.matches}>
+          {matchedSubs.map((s) => (
+            <span key={s._id} className={styles.matchTag}>
+              {placeCategory(s.placeCategory) ? (
+                <span aria-hidden>{placeCategory(s.placeCategory).icon}</span>
+              ) : (
+                <Icon name="pin" size={14} />
+              )}{" "}
+              <Highlight text={s.name} query={query} />
+            </span>
+          ))}
+        </div>
+      )}
+    </PlaceCard>
   );
 }
 

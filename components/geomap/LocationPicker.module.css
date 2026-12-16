@@ -22,7 +22,7 @@
   font: 400 15px var(--font-body); color: var(--ink); outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.searchInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(180, 88, 47, 0.12); }
+.searchInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(21, 19, 15, 0.08); }
 .spinner {
   position: absolute; right: 16px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
   border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%;

@@ -56,7 +56,7 @@ export default async function Navbar() {
                 <li>
                   <Link href="/account" className={styles.verifyPill}>Confirm email</Link>
                 </li>
-              ) : (
+              ) : viewer.isAdmin ? null : (
               <li>
                 <RareProgress
                   have={viewer.contributions ?? 0}

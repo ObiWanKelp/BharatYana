@@ -1,11 +1,13 @@
 .hero {
   position: relative;
-  width: 100%;
+  width: calc(100% - 2 * var(--frame));
+  margin: 0 var(--frame);
+  border-radius: var(--radius-lg);
   height: clamp(320px, 50vh, 560px);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  background: var(--indigo);
+  background: var(--night);
 }
 
 .heroImage {
@@ -32,7 +34,8 @@
   align-items: center;
   justify-content: center;
   font-size: 5rem;
-  background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-lt) 100%);
+  background: var(--night);
+  color: rgba(255,255,255,.25);
 }
 
 .heroContent {
@@ -46,7 +49,10 @@
 
 .placeName {
   color: var(--white);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  font-weight: 300;
+  font-size: clamp(2.8rem, 8vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
   margin-bottom: 0.5rem;
 }
 
@@ -66,22 +72,13 @@
   position: relative;
 }
 
-.sectionTitle::after {
-  content: "";
-  display: block;
-  width: 48px;
-  height: 3px;
-  background: var(--terracotta);
-  border-radius: 2px;
-  margin-top: 0.4rem;
-}
+
 
 /* ── Subplace card ── */
 .subCard {
   background: var(--white);
   border-radius: var(--radius-md);
-  border: 1px solid var(--sand);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -106,7 +103,7 @@
   align-items: center;
   justify-content: center;
   font-size: 2rem;
-  background: linear-gradient(135deg, var(--sand) 0%, #d4b896 100%);
+  background: var(--surface-2);
 }
 
 .subBody {
@@ -118,9 +115,10 @@
 
 .subName {
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--indigo);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--ink);
   margin-bottom: 0.3rem;
 }
 

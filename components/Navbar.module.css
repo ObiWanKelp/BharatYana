@@ -5,10 +5,9 @@
   right: 0;
   z-index: 100;
   height: var(--nav-h);
-  background: rgba(247,243,236,0.78);
-  backdrop-filter: saturate(140%) blur(14px);
-  -webkit-backdrop-filter: saturate(140%) blur(14px);
-  border-bottom: 1px solid rgba(230,221,207,0.7);
+  background: rgba(245, 244, 240, 0.86);
+  backdrop-filter: saturate(150%) blur(14px);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
   display: flex;
   align-items: center;
 }
@@ -26,78 +25,65 @@
 
 .logo {
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
   color: var(--ink) !important;
-  letter-spacing: -0.03em;
   text-decoration: none;
-  letter-spacing: -0.01em;
   flex-shrink: 0;
+  line-height: 1;
 }
-
-.logo span {
-  color: var(--accent);
-  margin-left: 0;
-}
+.logo span { color: var(--accent); }
 
 .links {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 6px;
   list-style: none;
-  flex-wrap: wrap;
 }
+.links li { display: flex; align-items: center; }
 
-.links a {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: 0.4rem 0.85rem;
+/* Every item in the bar is the same height and sits on one centre line. */
+.links li > a,
+.links li > span,
+.links li > button {
+  box-sizing: border-box;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
   border-radius: 999px;
-  transition: background 0.15s, color 0.15s;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.links a:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.adminBadge {
-  font-size: 0.75rem;
-  background: var(--terracotta);
-  color: var(--white) !important;
-  padding: 0.3rem 0.7rem !important;
-  border-radius: 20px !important;
-}
-
-.adminBadge:hover {
-  background: var(--terracotta-lt) !important;
-}
-
-@media (max-width: 600px) {
-  .logo { font-size: 1.1rem; }
-  .links a { padding: 0.3rem 0.5rem; font-size: 0.8rem; }
-}
-
-.links .cta {
-  background: var(--ink);
-  color: var(--bg);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
   font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
+.links li > a:hover { background: var(--surface-2); color: var(--ink); }
+
+.links .cta { background: var(--ink); color: #fff; }
 .links .cta:hover { background: var(--accent); color: #fff; }
+
+.adminBadge { border-color: var(--line) !important; }
+.adminBadge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+.links .verifyPill { background: var(--popular-soft); color: #7A4508; }
+.links .verifyPill:hover { background: #F6DDB5; color: #5E3506; }
+
 .ctaShort { display: none; }
+
+/* Phones: one line. Account and logout live on the profile and account pages. */
 @media (max-width: 760px) {
   .ctaLong { display: none; }
   .ctaShort { display: inline; }
+  .desktopOnly { display: none !important; }
+  .links { gap: 2px; }
+  .links li > a, .links li > span, .links li > button { height: 36px; padding: 0 10px; font-size: 0.88rem; }
+  .logo { font-size: 1.2rem; }
 }
-
-/* Phones: keep the bar on one line. Account and logout live on the profile/account pages. */
-@media (max-width: 760px) {
-  .desktopOnly { display: none; }
-  .links { gap: 0.15rem; }
-}
-
-.links .verifyPill { background: #FBF1DE; color: #8A5A10; border: 1px solid #EBD3A6; font-weight: 500; }
-.links .verifyPill:hover { background: #F6E4C2; color: #6B4A12; }

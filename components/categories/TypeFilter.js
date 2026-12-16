@@ -21,7 +21,7 @@ export default function TypeFilter({ value = "all", onChange, counts, size = "md
   const active = value !== "all" && current;
   return (
     <div className={`${styles.filter} ${size === "sm" ? styles.filterSm : ""} ${active ? styles.filterOn : ""}`}>
-      <span className={styles.filterIcon} aria-hidden>{active ? current.icon : "🏷️"}</span>
+      {active && <span className={styles.filterIcon} aria-hidden>{current.icon}</span>}
       <select
         id={id}
         aria-label="Filter by category"

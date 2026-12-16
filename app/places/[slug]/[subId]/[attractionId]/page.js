@@ -1,4 +1,5 @@
 // app/places/[slug]/[subId]/[attractionId]/page.js
+import RemovalRequestButton from "@/components/RemovalRequestButton";
 import CategoryTag from "@/components/categories/CategoryTag";
 import { isPlaceCategory } from "@/lib/places/placeCategories";
 import { BRAND, titled } from "@/lib/brand";
@@ -139,6 +140,18 @@ export default async function AttractionPage({ params }) {
           {attraction.description && (
             <p className={styles.heroDesc}>{attraction.description}</p>
           )}
+          {user && attractionRaw.createdBy && String(attractionRaw.createdBy) === String(user.id) && (
+            <p className={styles.heroOwn}>
+              You recommended this.{" "}
+              <RemovalRequestButton
+                targetType="attraction"
+                slug={slug}
+                subId={subId}
+                attractionId={String(attraction._id)}
+                tone="dark"
+              />
+            </p>
+          )}
         </div>
       </section>
 
@@ -152,6 +165,7 @@ export default async function AttractionPage({ params }) {
               name={attraction.name}
               isLoggedIn={isLoggedIn}
               uploadEndpoint={`/api/places/${slug}/subplaces/${subId}/attractions/${attraction._id}/photos`}
+              owner={user ? { userId: String(user.id), slug, subId, attractionId: String(attraction._id) } : null}
             />
           </section>
 

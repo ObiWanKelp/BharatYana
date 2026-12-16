@@ -219,3 +219,4 @@
   overflow: hidden;
 }
 .heroTag { margin: 10px 0 0; }
+.heroOwn { margin: 12px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: rgba(255,255,255,0.8); }

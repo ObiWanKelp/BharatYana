@@ -52,7 +52,12 @@ The homepage is built around an interactive map of India (`components/map/`).
 - **Rare places** are hidden from anyone who hasn't unlocked them. All public reads go through `lib/places/visibility.js`; locked places only expose their state and a randomly offset area (`approxLocation`). Users unlock rare places after `RARE_UNLOCK_CONTRIBUTIONS` (default 3) of their submissions are approved. Admins and the person who submitted a place always see it.
 - **Photo review.** Photos from people with fewer than `PHOTO_TRUST_CONTRIBUTIONS` (default 1) approved contributions wait in the admin panel's "Photos to review" list. Admins and trusted contributors' photos go live straight away. Anyone can report a live photo, tip or comment, and reports land in the admin panel.
 
-### Place categories (cafe, beach, fort…)
+### Email and removal requests
+
+- **Email (verification, password reset):** set `GMAIL_USER` and `GMAIL_APP_PASSWORD` (an app password from a Gmail account with 2-Step Verification), plus `APP_URL` in production. Brevo or Resend (`BREVO_API_KEY` / `RESEND_API_KEY` with `EMAIL_FROM`) also work. Until one is set, sign-ups don't need to confirm their email.
+- **Removal requests:** people can ask to take down a place they recommended or a photo they added ("Request removal" on the place page, "Remove my photo" on the photo). Requests wait in the admin panel; approving hides the place (status `rejected`, restorable) or deletes the photo. Stored in the `removalrequests` collection.
+
+## Place categories (cafe, beach, fort…)
 
 Every city, spot and place can have one category, separate from Popular / Underrated / Rare. **To add, rename or remove categories, edit `lib/places/placeCategories.js`** (instructions are at the top of that file) and redeploy. Places save the category `id`, so change a label freely but never reuse an id.
 

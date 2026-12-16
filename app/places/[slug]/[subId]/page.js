@@ -1,4 +1,5 @@
 // app/places/[slug]/[subId]/page.js
+import RemovalRequestButton from "@/components/RemovalRequestButton";
 import CategoryTag from "@/components/categories/CategoryTag";
 import { isPlaceCategory } from "@/lib/places/placeCategories";
 import { BRAND, titled } from "@/lib/brand";
@@ -147,6 +148,12 @@ export default async function SubplacePage({ params }) {
           {sub.description && (
             <p className={styles.heroDesc}>{sub.description}</p>
           )}
+          {user && raw.createdBy && String(raw.createdBy) === String(user.id) && (
+            <p className={styles.heroOwn}>
+              You recommended this.{" "}
+              <RemovalRequestButton targetType="subplace" slug={slug} subId={String(sub._id)} tone="dark" isArea={raw.placeType !== "spot"} />
+            </p>
+          )}
         </div>
       </section>
 
@@ -160,6 +167,7 @@ export default async function SubplacePage({ params }) {
               name={sub.name}
               isLoggedIn={isLoggedIn}
               uploadEndpoint={`/api/places/${slug}/subplaces/${sub._id}/photos`}
+              owner={user ? { userId: String(user.id), slug, subId: String(sub._id) } : null}
             />
           </section>
 

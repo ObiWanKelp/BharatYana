@@ -10,6 +10,8 @@ import ApproveAttractionButton from "./ApproveAttractionButton";
 import RejectAttractionButton from "./RejectAttractionButton";
 import DiscoveryEditor from "./DiscoveryEditor";
 import ReportActions from "./ReportActions";
+import RemovalActions from "./RemovalActions";
+import { openRemovals } from "@/lib/places/removals";
 import PhotoReviewActions from "./PhotoReviewActions";
 import User from "@/models/User";
 import Report from "@/models/Report";
@@ -116,6 +118,8 @@ export default async function AdminPage() {
         ]),
     }))
     .filter((g) => g.items.length > 0);
+  const removals = await openRemovals();
+
   // Open reports, one row per reported item (newest first).
   const openReports = await Report.find({ status: "open" })
     .sort({ createdAt: -1 })
@@ -235,6 +239,45 @@ export default async function AdminPage() {
                   attractionId={p.attractionId}
                   photoId={p.photoId}
                 />
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className={styles.stateGroup}>
+        <h2 className={styles.stateGroupTitle}>
+          Removal requests {removals.length > 0 && <span className={styles.count}>({removals.length} open)</span>}
+        </h2>
+        {removals.length === 0 ? (
+          <p className={styles.count}>No one has asked to remove a post.</p>
+        ) : (
+          <div className={styles.reports}>
+            {removals.map((r) => (
+              <article key={r._id} className={styles.report}>
+                <div className={styles.reportMain}>
+                  <p className={styles.reportMeta}>
+                    <strong>{r.targetType === "photo" ? "Photo" : "Place"}</strong>:{" "}
+                    {r.href ? <a href={r.href} target="_blank" rel="noopener noreferrer">{r.name}</a> : r.name}
+                    {r.where ? ` · ${r.where}` : ""}
+                    {" · "}asked by{" "}
+                    {r.requester ? <a href={`/travellers/${r.requester._id}`} target="_blank" rel="noopener noreferrer">{r.requester.name}</a> : "a deleted account"}
+                    {r.createdAt ? ` · ${new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}
+                  </p>
+                  {r.reason && <blockquote className={styles.reportText}>{r.reason}</blockquote>}
+                  {r.othersInside > 0 && (
+                    <p className={styles.reportReasons}>
+                      <em>
+                        Removing it also hides {r.othersInside} place{r.othersInside > 1 ? "s" : ""} other people added inside it.
+                      </em>
+                    </p>
+                  )}
+                  {r.url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.url} alt="" className={styles.reportImg} />
+                  )}
+                </div>
+                <RemovalActions requestId={r._id} />
               </article>
             ))}
           </div>

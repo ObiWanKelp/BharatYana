@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { geoBounds } from "d3-geo";
 import PlacesMap from "./PlacesMap";
 import { PALETTE } from "./brandStyle";
-import { setDistricts } from "./overlay";
+import { setDistricts, maskOutside } from "./overlay";
 
 const EMPTY = { type: "FeatureCollection", features: [] };
 
@@ -49,17 +49,39 @@ export default function StateMap({ geo, items, filter, viewer, rareRadiusKm, act
       if (mapRef) mapRef.current = map;
       setDistricts(map, geo.districts);
 
-      // The explored state's outline, a touch stronger than the others.
+      // Only the explored state is in focus: everything outside it gets a
+      // parchment wash (labels and places outside included), and the state
+      // gets a terracotta outline. Cheaper and crisper than a real blur.
+      map.addSource("focus-mask", { type: "geojson", data: maskOutside(geo.outline) });
+      map.addLayer(
+        {
+          id: "focus-mask",
+          type: "fill",
+          source: "focus-mask",
+          paint: { "fill-color": PALETTE.landOutside, "fill-opacity": 0.78 },
+        },
+        "rare-area",
+      );
       map.addSource("focus-state", { type: "geojson", data: { type: "Feature", properties: {}, geometry: geo.outline } });
+      map.addLayer(
+        {
+          id: "focus-state-halo",
+          type: "line",
+          source: "focus-state",
+          layout: { "line-join": "round" },
+          paint: { "line-color": PALETTE.accent, "line-opacity": 0.14, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 6, 12, 12] },
+        },
+        "rare-area",
+      );
       map.addLayer(
         {
           id: "focus-state",
           type: "line",
           source: "focus-state",
           layout: { "line-join": "round" },
-          paint: { "line-color": PALETTE.accent, "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.6, 12, 3] },
+          paint: { "line-color": PALETTE.accent, "line-opacity": 0.8, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.8, 12, 3] },
         },
-        "goi-district-labels",
+        "rare-area",
       );
 
       // Pinned tips: small diamonds, only once you're zoomed in.

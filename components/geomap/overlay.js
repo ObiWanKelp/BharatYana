@@ -187,6 +187,22 @@ const signedArea = (ring) => {
 /** Ring wound counter-clockwise (ccw = true) or clockwise. */
 const wind = (ring, ccw) => ((signedArea(ring) > 0) === ccw ? ring : ring.slice().reverse());
 
+/** A world-sized polygon with `geometry` (Polygon or MultiPolygon) cut out. */
+export function maskOutside(geometry) {
+  // MapLibre treats a ring as a hole only when it winds the opposite way to
+  // the outer ring.
+  const polys = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  const holes = polys.map((p) => wind(p[0], false));
+  const world = [
+    [-180, -85],
+    [180, -85],
+    [180, 85],
+    [-180, 85],
+    [-180, -85],
+  ];
+  return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [wind(world, true), ...holes] } };
+}
+
 /** States, merged national outline and outside mask, as GeoJSON. Cached. */
 export function loadBoundaries() {
   if (!cached) {
@@ -194,30 +210,7 @@ export function loadBoundaries() {
       const obj = topo.objects.states;
       const states = feature(topo, obj);
       const outline = merge(topo, obj.geometries);
-      // A world rectangle with India cut out of it. MapLibre treats a ring as
-      // a hole only when it winds the opposite way to the outer ring.
-      const polys = outline.type === "Polygon" ? [outline.coordinates] : outline.coordinates;
-      const holes = polys.map((p) => wind(p[0], false));
-      const mask = {
-        type: "Feature",
-        properties: {},
-        geometry: {
-          type: "Polygon",
-          coordinates: [
-            wind(
-              [
-                [-180, -85],
-                [180, -85],
-                [180, 85],
-                [-180, 85],
-                [-180, -85],
-              ],
-              true,
-            ),
-            ...holes,
-          ],
-        },
-      };
+      const mask = maskOutside(outline);
       return {
         states,
         outline: { type: "Feature", properties: {}, geometry: outline },

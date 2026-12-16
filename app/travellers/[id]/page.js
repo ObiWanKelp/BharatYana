@@ -58,7 +58,7 @@ export default async function TravellerPage({ params }) {
             {p.joined && (
               <p className={styles.joined}>
                 {isMe ? "Your public profile. " : ""}Exploring India since{" "}
-                {new Date(p.joined).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
+                {new Date(p.joined).toLocaleDateString("en-IN", {year: "numeric" })}
               </p>
             )}
             <div className={styles.share}>
@@ -69,7 +69,6 @@ export default async function TravellerPage({ params }) {
         <dl className={styles.stats}>
           <div><dt>{p.stats.states}</dt><dd>states &amp; UTs</dd></div>
           <div><dt>{p.stats.contributions}</dt><dd>places shared</dd></div>
-          <div><dt>{p.stats.tips}</dt><dd>tips</dd></div>
           <div><dt>{p.stats.photos}</dt><dd>photos</dd></div>
           <div><dt>{earned}</dt><dd>badges</dd></div>
         </dl>

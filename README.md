@@ -54,7 +54,11 @@ The homepage is built around an interactive map of India (`components/map/`).
 
 ### Email and removal requests
 
-- **Email (verification, password reset):** set `GMAIL_USER` and `GMAIL_APP_PASSWORD` (an app password from a Gmail account with 2-Step Verification), plus `APP_URL` in production. Brevo or Resend (`BREVO_API_KEY` / `RESEND_API_KEY` with `EMAIL_FROM`) also work. Until one is set, sign-ups don't need to confirm their email.
+- **Email (verification, password reset):** set `GMAIL_USER` and `GMAIL_APP_PASSWORD` (an app password from a Gmail account with 2-Step Verification), plus `APP_URL` in production. Brevo or Resend (`BREVO_API_KEY` / `RESEND_API_KEY` with `EMAIL_FROM`) also work. Until one is set, sign-ups don't need to confirm their email. Once it is set, new accounts can't log in until they open the confirmation link.
+- **Contact address on the policy pages:** set `CONTACT_EMAIL` (falls back to `GMAIL_USER`).
+- **Editing and deleting:** authors edit or delete their places from the place page or their account page; admins can edit every field (including type and status) and restore removed places from the admin panel. Account deletion lives on the account page and keeps recommended places without the author's name.
+- **Policies:** `/terms`, `/privacy`, `/guidelines`. They are a starting point, not legal advice.
+- **React Bits:** `components/reactbits/` holds BlurText and CountUp from reactbits.dev (MIT + Commons Clause).
 - **Removal requests:** people can ask to take down a place they recommended or a photo they added ("Request removal" on the place page, "Remove my photo" on the photo). Requests wait in the admin panel; approving hides the place (status `rejected`, restorable) or deletes the photo. Stored in the `removalrequests` collection.
 
 ## Place categories (cafe, beach, fort…)

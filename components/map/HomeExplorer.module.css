@@ -23,7 +23,7 @@
   line-height: 0.98;
   letter-spacing: -0.055em;
 }
-.title em { font-style: normal; }
+.title { column-gap: 0; }
 .lede { margin-top: 22px; font-size: 1.125rem; line-height: 1.55; color: var(--text-muted); max-width: 30em; }
 .filters { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .numbers { display: flex; gap: 0; margin-top: 40px; border-top: 1px solid var(--line); }

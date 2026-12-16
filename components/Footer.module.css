@@ -44,3 +44,6 @@
   .inner { grid-template-columns: 1fr; }
   .links { text-align: left; }
 }
+.legal { display: inline-flex; gap: 18px; }
+.legal a { color: inherit; }
+.legal a:hover { color: #fff; }

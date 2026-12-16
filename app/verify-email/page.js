@@ -19,12 +19,12 @@ export default async function VerifyEmailPage({ searchParams }) {
           <h1>{user ? "Email confirmed" : "This link didn't work"}</h1>
           <p>
             {user
-              ? `Thanks, ${user.name}. You can now recommend places, add photos and join discussions.`
-              : "It may have expired or already been used. Log in and resend the link from your account page."}
+              ? `Thanks, ${user.name}. Log in to start recommending places, adding photos and joining discussions.`
+              : "It may have expired or already been used. Try logging in: if your email still needs confirming, you can ask for a new link there."}
           </p>
         </div>
-        <Link href={user ? "/" : "/account"} className={`btn btn-primary ${styles.submitBtn}`}>
-          {user ? "Start exploring" : "Go to my account"}
+        <Link href={user ? "/login?verified=1" : "/login"} className={`btn btn-primary ${styles.submitBtn}`}>
+          {user ? "Log in" : "Go to log in"}
         </Link>
       </div>
     </div>

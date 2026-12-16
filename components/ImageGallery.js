@@ -1,6 +1,6 @@
 "use client";
 
-import RemovalRequestButton from "@/components/RemovalRequestButton";
+import DeletePhotoButton from "@/components/manage/DeletePhotoButton";
 import { useState } from "react";
 import Image from "next/image";
 import styles from "./ImageGallery.module.css";
@@ -58,16 +58,13 @@ export default function ImageGallery({
               </Link>
             )}
 
-            {uploadEndpoint && images[current]?._id && owner?.userId && images[current]?.by?._id === owner.userId ? (
+            {uploadEndpoint && images[current]?._id && owner?.userId && (owner.isAdmin || images[current]?.by?._id === owner.userId) ? (
               <div className={styles.reportSlot}>
-                <RemovalRequestButton
-                  targetType="photo"
-                  slug={owner.slug}
-                  subId={owner.subId}
-                  attractionId={owner.attractionId}
+                <DeletePhotoButton
+                  key={images[current]._id}
+                  endpoint={uploadEndpoint}
                   photoId={images[current]._id}
-                  tone="dark"
-                  label="Remove my photo"
+                  label={images[current]?.by?._id === owner.userId ? "Delete my photo" : "Delete photo"}
                 />
               </div>
             ) : uploadEndpoint && images[current]?._id && (

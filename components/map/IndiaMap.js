@@ -236,6 +236,13 @@ export default function IndiaMap({ states, markers = [], filter, type = "all", s
         </defs>
 
         <g className={fc ? styles.statesIn : styles.states}>
+          {/* Coastline and borders: every state stroked thick underneath, so
+              only the outer half shows around the country's edge. */}
+          <g className={styles.outline} aria-hidden="true">
+            {shapes.map((s) => (
+              <path key={`o-${s.slug}`} d={s.d} />
+            ))}
+          </g>
           {shapes.map((s) => {
             const dim = (filter !== "all" || type !== "all") && countFor(s.slug) === 0;
             const isHover = hover?.slug === s.slug;

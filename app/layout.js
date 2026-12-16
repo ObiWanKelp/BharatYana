@@ -3,6 +3,8 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GoogleProvider from "@/components/GoogleProvider";
+import SmoothScroll from "@/components/SmoothScroll";
+import "lenis/dist/lenis.css";
 
 export const metadata = {
   title: `${BRAND.name} — ${BRAND.tagline}`,
@@ -15,6 +17,7 @@ export default function RootLayout({ children }) {
     <html lang="en" data-scroll-behavior="smooth">
       <body>
         <GoogleProvider>
+          <SmoothScroll />
           <Navbar />
           <main>{children}</main>
           <Footer />

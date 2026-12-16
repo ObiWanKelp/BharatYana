@@ -11,6 +11,8 @@ import TypeFilter from "@/components/categories/TypeFilter";
 import { matchesFilters, placeCategory } from "@/lib/places/placeCategories";
 import Walkthrough, { TOUR_KEY } from "./Walkthrough";
 import styles from "./HomeExplorer.module.css";
+import BlurText from "@/components/reactbits/BlurText";
+import CountUp from "@/components/reactbits/CountUp";
 
 // The street-level map (maplibre-gl) is only downloaded when someone zooms
 // in, or once they show interest by pointing at the map.
@@ -163,9 +165,17 @@ export default function HomeExplorer({ initial }) {
     <>
       <section className={`${styles.hero} ${selected ? styles.behind : ""}`} aria-hidden={selected ? true : undefined}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>
-            Discover India <em>beyond</em> the guidebook.
-          </h1>
+          <BlurText
+            as="h1"
+            className={styles.title}
+            text="Discover India beyond the guidebook."
+            trigger="load"
+            animateBy="words"
+            delay={90}
+            blur={8}
+            distance={22}
+            stepDuration={0.4}
+          />
           <p className={styles.lede}>
             Hidden gems, underrated towns and rare places, shared by travellers who have actually been there.
             Hover over a state to see what&apos;s there, then click (or tap) to explore.
@@ -175,9 +185,9 @@ export default function HomeExplorer({ initial }) {
             <TypeFilter value={type} onChange={setType} counts={typeCounts} />
           </div>
           <dl className={styles.numbers}>
-            <div><dt>{totals.places}</dt><dd>places shared</dd></div>
-            <div><dt>36</dt><dd>states &amp; UTs</dd></div>
-            <div><dt>{totals.rare}</dt><dd>rare finds</dd></div>
+            <div><dt><CountUp to={totals.places} duration={1.4} delay={0.5} /></dt><dd>places shared</dd></div>
+            <div><dt><CountUp to={36} duration={1.4} delay={0.6} /></dt><dd>states &amp; UTs</dd></div>
+            <div><dt><CountUp to={totals.rare} duration={1.4} delay={0.7} /></dt><dd>rare finds</dd></div>
           </dl>
           {viewer.loggedIn && !viewer.rareUnlocked && (
             <p className={styles.unlock}>

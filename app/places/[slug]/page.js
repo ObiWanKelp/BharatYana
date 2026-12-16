@@ -11,6 +11,7 @@ import styles from "./page.module.css";
 import Breadcrumbs from "@/components/nav/Breadcrumbs";
 import { mapSlugFor } from "@/lib/places/mapData";
 import Icon from "@/components/Icon";
+import ShareButton from "@/components/manage/ShareButton";
 import CategoryTag from "@/components/categories/CategoryTag";
 import FilterScope, { FilterItem } from "@/components/categories/FilterScope";
 import { isPlaceCategory } from "@/lib/places/placeCategories";
@@ -80,6 +81,9 @@ export default async function PlacePage({ params }) {
           {place.description && (
             <p className={styles.placeDesc}>{place.description}</p>
           )}
+          <div style={{ marginTop: 16 }}>
+            <ShareButton title={`${place.name} on ${BRAND.name}`} text={`Places worth visiting in ${place.name}`} />
+          </div>
         </div>
       </section>
 

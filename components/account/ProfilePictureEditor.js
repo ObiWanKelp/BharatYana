@@ -6,7 +6,7 @@ import UserAvatar from "@/components/UserAvatar";
 import styles from "./ProfilePictureEditor.module.css";
 
 /** Your profile picture, with change and remove. Shown publicly on your profile, photos, tips and comments. */
-export default function ProfilePictureEditor({ name, initialPicture }) {
+export default function ProfilePictureEditor({ name, initialPicture, tone }) {
   const router = useRouter();
   const [picture, setPicture] = useState(initialPicture);
   const [state, setState] = useState({ busy: false, error: "" });
@@ -30,7 +30,7 @@ export default function ProfilePictureEditor({ name, initialPicture }) {
   }
 
   return (
-    <div className={styles.wrap}>
+    <div className={`${styles.wrap} ${tone === "dark" ? styles.dark : ""}`}>
       <UserAvatar user={{ name, picture }} size={84} />
       <div className={styles.actions}>
         <CldUploadWidget

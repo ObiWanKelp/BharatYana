@@ -18,6 +18,8 @@ import Report from "@/models/Report";
 import "@/models/User";
 import styles from "./page.module.css";
 import Icon from "@/components/Icon";
+import ManagePlace from "@/components/manage/ManagePlace";
+import { editInitial } from "@/lib/places/editInitial";
 
 export const metadata = { title: titled("Admin Panel") };
 export const revalidate = 0; // always fresh
@@ -38,6 +40,8 @@ export default async function AdminPage() {
           type: "subplace",
           _id: sub._id.toString(),
           placeId: place._id.toString(),
+          endpoint: `/api/places/${place.slug}/subplaces/${sub._id}`,
+          initial: editInitial(sub),
           stateName: place.name,
           name: sub.name,
           image: sub.image,
@@ -59,6 +63,8 @@ export default async function AdminPage() {
               type: "attraction",
               _id: attr._id.toString(),
               placeId: place._id.toString(),
+              endpoint: `/api/places/${place.slug}/subplaces/${sub._id}/attractions/${attr._id}`,
+              initial: editInitial(attr),
               subplaceId: sub._id.toString(),
               stateName: place.name,
               subplaceName: sub.name,
@@ -94,6 +100,8 @@ export default async function AdminPage() {
           {
             key: sub._id.toString(),
             placeId: place._id.toString(),
+            endpoint: `/api/places/${place.slug}/subplaces/${sub._id}`,
+            initial: editInitial(sub),
             subplaceId: sub._id.toString(),
             name: sub.name,
             label: sub.placeType === "spot" ? "Spot" : "Area",
@@ -107,6 +115,8 @@ export default async function AdminPage() {
             .map((a) => ({
               key: a._id.toString(),
               placeId: place._id.toString(),
+              endpoint: `/api/places/${place.slug}/subplaces/${sub._id}/attractions/${a._id}`,
+              initial: editInitial(a),
               subplaceId: sub._id.toString(),
               attractionId: a._id.toString(),
               name: a.name,
@@ -119,6 +129,25 @@ export default async function AdminPage() {
     }))
     .filter((g) => g.items.length > 0);
   const removals = await openRemovals();
+
+  // Removed (rejected or deleted) places, so an admin can restore one.
+  const removed = raw.flatMap((place) =>
+    (place.subplaces || []).flatMap((sub) => [
+      ...(sub.status === "rejected"
+        ? [{ key: String(sub._id), name: sub.name, where: place.name, endpoint: `/api/places/${place.slug}/subplaces/${sub._id}`, initial: editInitial(sub), isAttraction: false }]
+        : []),
+      ...(sub.attractions || [])
+        .filter((a) => a.status === "rejected")
+        .map((a) => ({
+          key: String(a._id),
+          name: a.name,
+          where: `${sub.name}, ${place.name}`,
+          endpoint: `/api/places/${place.slug}/subplaces/${sub._id}/attractions/${a._id}`,
+          initial: editInitial(a),
+          isAttraction: true,
+        })),
+    ]),
+  );
 
   // Open reports, one row per reported item (newest first).
   const openReports = await Report.find({ status: "open" })
@@ -361,6 +390,17 @@ export default async function AdminPage() {
                     {item.description && (
                       <p className={styles.desc}>{item.description}</p>
                     )}
+                    <ManagePlace
+                      endpoint={item.endpoint}
+                      initial={item.initial}
+                      isAdmin
+                      isAttraction={item.type !== "subplace"}
+                      parentHref="/admin"
+                      tone="light"
+                      stay
+                      showWho={false}
+                      buttonLabel="Edit everything"
+                    />
                     <DiscoveryEditor
                       placeId={item.placeId}
                       subplaceId={item.type === "subplace" ? item._id : item.subplaceId}
@@ -406,6 +446,41 @@ export default async function AdminPage() {
         ))
       )}
 
+      {removed.length > 0 && (
+        <section className={styles.mapSection}>
+          <h2 className={styles.stateGroupTitle}>Removed places</h2>
+          <p className={styles.mapIntro}>
+            Places that were rejected or deleted. Open one and set its status to Approved to bring it back.
+          </p>
+          <details className={styles.mapGroup}>
+            <summary>
+              Removed
+              <span>{removed.length} place{removed.length !== 1 ? "s" : ""}</span>
+            </summary>
+            <ul>
+              {removed.map((r) => (
+                <li key={r.key}>
+                  <div className={styles.mapName}>
+                    {r.name} <span>{r.where}</span>
+                  </div>
+                  <ManagePlace
+                    endpoint={r.endpoint}
+                    initial={r.initial}
+                    isAdmin
+                    isAttraction={r.isAttraction}
+                    parentHref="/admin"
+                    tone="light"
+                    stay
+                    showWho={false}
+                    buttonLabel="Edit or restore"
+                  />
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      )}
+
       <section className={styles.mapSection}>
         <h2 className={styles.stateGroupTitle}>Map details</h2>
         <p className={styles.mapIntro}>
@@ -428,6 +503,17 @@ export default async function AdminPage() {
                   <div className={styles.mapName}>
                     {item.name} <span>{item.label}</span>
                   </div>
+                  <ManagePlace
+                    endpoint={item.endpoint}
+                    initial={item.initial}
+                    isAdmin
+                    isAttraction={Boolean(item.attractionId)}
+                    parentHref="/admin"
+                    tone="light"
+                    stay
+                    showWho={false}
+                    buttonLabel="Edit everything"
+                  />
                   <DiscoveryEditor
                     placeId={item.placeId}
                     subplaceId={item.subplaceId}

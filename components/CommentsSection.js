@@ -21,8 +21,8 @@ function timeAgo(dateStr) {
 }
 
 /** Reply / comment box. */
-function Composer({ onSubmit, placeholder, autoFocus, onCancel, submitLabel = "Post" }) {
-  const [text, setText] = useState("");
+function Composer({ onSubmit, placeholder, autoFocus, onCancel, submitLabel = "Post", initial = "", keepText = false }) {
+  const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const remaining = MAX_LEN - text.length;
@@ -36,7 +36,7 @@ function Composer({ onSubmit, placeholder, autoFocus, onCancel, submitLabel = "P
     const err = await onSubmit(trimmed);
     setBusy(false);
     if (err) setError(err);
-    else setText("");
+    else if (!keepText) setText("");
   }
 
   return (
@@ -65,7 +65,7 @@ function Composer({ onSubmit, placeholder, autoFocus, onCancel, submitLabel = "P
           </button>
         )}
         <button type="submit" className={styles.submitBtn} disabled={busy || !text.trim()}>
-          {busy ? "Posting…" : submitLabel}
+          {busy ? "Saving…" : submitLabel}
         </button>
       </div>
     </form>
@@ -76,7 +76,8 @@ function Composer({ onSubmit, placeholder, autoFocus, onCancel, submitLabel = "P
  * Reddit-style threaded discussion: comments and nested replies, likes (no
  * dislikes), collapse, delete your own, report others.
  */
-export default function CommentsSection({ slug, subId, attractionId, initialComments, isLoggedIn, currentUserId }) {
+export default function CommentsSection({ slug, subId, attractionId, initialComments, isLoggedIn, currentUserId, isAdmin = false }) {
+  const [editing, setEditing] = useState(null);
   const [comments, setComments] = useState(initialComments || []);
   const [sort, setSort] = useState("top");
   const [replyTo, setReplyTo] = useState(null);
@@ -120,7 +121,25 @@ export default function CommentsSection({ slug, subId, attractionId, initialComm
     }
   }
 
+  async function edit(id, text) {
+    try {
+      const res = await fetch(endpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ commentId: id, text }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return data.message || "Couldn't save that.";
+      setComments((prev) => prev.map((c) => (c._id === id ? { ...c, text: data.text } : c)));
+      setEditing(null);
+      return null;
+    } catch {
+      return "Network error. Please try again.";
+    }
+  }
+
   async function remove(id) {
+    if (!window.confirm("Delete this comment?")) return;
     const res = await fetch(endpoint, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -214,11 +233,25 @@ export default function CommentsSection({ slug, subId, attractionId, initialComm
 
             {!isCollapsed && (
               <>
+                {editing === c._id ? (
+                  <div className={styles.replyBox}>
+                    <Composer
+                      autoFocus
+                      initial={c.text}
+                      keepText
+                      placeholder="Edit your comment"
+                      submitLabel="Save"
+                      onCancel={() => setEditing(null)}
+                      onSubmit={(text) => edit(c._id, text)}
+                    />
+                  </div>
+                ) : (
                 <p className={`${styles.commentText} ${c.deleted ? styles.deletedText : ""}`}>
                   {c.deleted ? "This comment was deleted." : c.text}
                 </p>
+                )}
 
-                {!c.deleted && (
+                {!c.deleted && editing !== c._id && (
                   <div className={styles.actions}>
                     <button
                       type="button"
@@ -238,11 +271,17 @@ export default function CommentsSection({ slug, subId, attractionId, initialComm
                       <Icon name="reply" size={15} />
                       Reply
                     </button>
-                    {mine ? (
+                    {mine && (
+                      <button type="button" className={styles.action} onClick={() => setEditing(c._id)}>
+                        Edit
+                      </button>
+                    )}
+                    {(mine || isAdmin) && (
                       <button type="button" className={styles.action} onClick={() => remove(c._id)}>
                         Delete
                       </button>
-                    ) : (
+                    )}
+                    {!mine && (
                       <ReportButton endpoint={endpoint} targetType="comment" targetId={c._id} isLoggedIn={isLoggedIn} />
                     )}
                   </div>

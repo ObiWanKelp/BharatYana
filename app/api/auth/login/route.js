@@ -4,6 +4,7 @@ import User from "@/models/User";
 import { comparePassword } from "@/lib/auth";
 import { startSession } from "@/lib/session";
 import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
+import { verificationEnabled } from "@/lib/email";
 
 // Constant-time dummy bcrypt hash used to prevent user enumeration
 // via timing attacks when a user doesn't exist or has no local password.
@@ -42,6 +43,15 @@ export async function POST(req) {
 
   if (!valid) {
     return Response.json({ message: "Invalid credentials" }, { status: 400 });
+  }
+
+  // Accounts made while email verification is on can't log in until the
+  // link in the confirmation email has been opened.
+  if (user.emailVerified === false && verificationEnabled()) {
+    return Response.json(
+      { code: "EMAIL_UNVERIFIED", message: "Confirm your email first. Open the link we sent to " + user.email + "." },
+      { status: 403 },
+    );
   }
 
   await startSession(user, req);

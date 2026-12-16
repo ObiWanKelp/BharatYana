@@ -4,3 +4,8 @@
 .link:hover { text-decoration: underline; }
 .muted { color: var(--text-muted); font-weight: 400; }
 .error { margin: 0; font-size: 0.8rem; color: #B23A2B; }
+.dark { margin-bottom: 0; }
+.dark .link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.dark .muted { color: rgba(255, 255, 255, 0.7); }
+
+.dark > :first-child { background: var(--accent); color: #fff; }

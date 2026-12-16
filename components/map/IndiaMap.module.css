@@ -21,9 +21,10 @@
   to   { opacity: 1; transform: none; }
 }
 
+/* Thin ink borders keep neighbouring states apart even when they share a colour. */
 .state {
-  stroke: var(--bg);
-  stroke-width: 1.4;
+  stroke: rgba(21, 19, 15, 0.5);
+  stroke-width: 0.9;
   stroke-linejoin: round;
   cursor: pointer;
   transition: opacity 260ms var(--ease-out), filter 260ms var(--ease-out);
@@ -35,8 +36,8 @@
 .selected { filter: saturate(1.25) brightness(0.97); }
 
 .lifted {
-  stroke: #fff;
-  stroke-width: 2;
+  stroke: var(--ink);
+  stroke-width: 1.6;
   stroke-linejoin: round;
   transform-box: fill-box;
   transform-origin: center;
@@ -160,3 +161,5 @@
 /* Let two-finger pinches reach us (they open the street-level map) while
    one finger still scrolls the page. */
 .pinchable { touch-action: pan-x pan-y; }
+
+.outline path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; pointer-events: none; }

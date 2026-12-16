@@ -18,6 +18,7 @@ export default function Footer() {
         <nav className={styles.links}>
           <Link href="/">Explore the map</Link>
           <Link href="/recommend">Recommend a place</Link>
+          <Link href="/guidelines">Community guidelines</Link>
         </nav>
       </div>
 
@@ -27,7 +28,10 @@ export default function Footer() {
         <span>
           © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
         </span>
-        <span>Made for Incredible India</span>
+        <span className={styles.legal}>
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
+        </span>
       </div>
     </footer>
   );

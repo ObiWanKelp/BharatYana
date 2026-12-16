@@ -9,6 +9,7 @@ import { getTravellerProfile } from "@/lib/places/profile";
 import MiniIndiaMap from "@/components/map/MiniIndiaMap";
 import Badges from "@/components/Badges";
 import Icon from "@/components/Icon";
+import ShareButton from "@/components/manage/ShareButton";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -44,7 +45,7 @@ export default async function TravellerPage({ params }) {
             </div>
             {isMe ? (
               <Link href="/account" className={styles.editPic}>
-                {p.picture ? "Change picture" : "Add picture"} · Account
+                {p.picture ? "Change picture" : "Add picture"}
               </Link>
             ) : (
               p.picture && (
@@ -53,13 +54,16 @@ export default async function TravellerPage({ params }) {
             )}
           </div>
           <div>
-            <p className={styles.eyebrow}>{isMe ? "Your traveller profile" : "Traveller"}</p>
             <h1 className={styles.name}>{p.name}</h1>
             {p.joined && (
               <p className={styles.joined}>
-                Exploring since {new Date(p.joined).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
+                {isMe ? "Your public profile. " : ""}Exploring India since{" "}
+                {new Date(p.joined).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
               </p>
             )}
+            <div className={styles.share}>
+              <ShareButton title={`${p.name} on ${BRAND.name}`} text={`${p.name}'s travels across India`} label="Share profile" />
+            </div>
           </div>
         </div>
         <dl className={styles.stats}>

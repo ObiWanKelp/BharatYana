@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GoogleProvider from "@/components/GoogleProvider";
 import SmoothScroll from "@/components/SmoothScroll";
+import { Analytics } from "@vercel/analytics/next";
 import "lenis/dist/lenis.css";
 
 export const metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
           <main>{children}</main>
           <Footer />
         </GoogleProvider>
+        <Analytics />
       </body>
     </html>
   );

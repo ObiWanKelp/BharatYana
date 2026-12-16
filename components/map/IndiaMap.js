@@ -1,6 +1,8 @@
 "use client";
+import { matchesFilters, placeCategory } from "@/lib/places/placeCategories";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadTopo, statesFromTopo, fitProjection, geoPath, labelPoint } from "./geo";
+import { cameraFromProjection } from "@/components/geomap/camera";
 import styles from "./IndiaMap.module.css";
 
 const W = 800;
@@ -50,13 +52,20 @@ function chooseLabel(slug, name, pt) {
  * props:
  *  states:   { [mapSlug]: { name, stats } } from /api/map
  *  filter:   "all" | "popular" | "underrated" | "rare"
+ *  type:     "all" or a place category id (cafe, beach…)
  *  selected: mapSlug of the open state (it stays highlighted behind the overlay)
  *  onSelect(mapSlug)
+ *  onZoomIn({ lngLat, origin })  optional: a zoom-in gesture (pinch, ctrl/⌘ +
+ *                wheel, double-click) asks for the street-level map. `origin`
+ *                is the gesture point as a share of the map's width/height.
+ *  apiRef        optional: filled with { camera(), origin(lngLat) } so the
+ *                street-level map can start at exactly this view.
  */
-export default function IndiaMap({ states, markers = [], filter, selected, onSelect }) {
+export default function IndiaMap({ states, markers = [], filter, type = "all", selected, onSelect, onZoomIn, apiRef }) {
   const [fc, setFc] = useState(null);
   const [hover, setHover] = useState(null); // { slug, x, y }
   const wrapRef = useRef(null);
+  const svgRef = useRef(null);
 
   useEffect(() => {
     let live = true;
@@ -68,15 +77,103 @@ export default function IndiaMap({ states, markers = [], filter, selected, onSel
 
   const projection = useMemo(() => (fc ? fitProjection(fc, W, H, 12) : null), [fc]);
 
+  // Expose the current view for the d3 → MapLibre handover.
+  useEffect(() => {
+    if (!apiRef) return;
+    apiRef.current = projection
+      ? {
+          camera() {
+            const r = wrapRef.current.getBoundingClientRect();
+            return cameraFromProjection(projection, { W, H, width: r.width, height: r.height });
+          },
+          origin(lngLat) {
+            const [x, y] = projection(lngLat);
+            return { x: x / W, y: y / H };
+          },
+        }
+      : null;
+  }, [apiRef, projection]);
+
+  // Zoom-in gestures hand over to the street-level map. Plain wheel and
+  // one-finger drags are left alone so the page still scrolls normally.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || !projection || !onZoomIn) return;
+    const toMap = (clientX, clientY) => {
+      const pt = svgRef.current.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const { x, y } = pt.matrixTransform(svgRef.current.getScreenCTM().inverse());
+      return { lngLat: projection.invert([x, y]), origin: { x: x / W, y: y / H } };
+    };
+    let fired = false;
+    const fire = (clientX, clientY) => {
+      if (fired) return;
+      fired = true;
+      setTimeout(() => (fired = false), 800);
+      onZoomIn(toMap(clientX, clientY));
+    };
+    const onWheel = (e) => {
+      // Trackpad pinch arrives as ctrl + wheel; ⌘/ctrl + mouse wheel too.
+      if ((e.ctrlKey || e.metaKey) && e.deltaY < 0) {
+        e.preventDefault();
+        fire(e.clientX, e.clientY);
+      }
+    };
+    const onDbl = (e) => {
+      e.preventDefault();
+      fire(e.clientX, e.clientY);
+    };
+    // Two-finger pinch on touch screens.
+    const pts = new Map();
+    let startDist = 0;
+    const dist = () => {
+      const [a, b] = [...pts.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    const onDown = (e) => {
+      if (e.pointerType !== "touch") return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) startDist = dist();
+    };
+    const onMove = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && startDist > 0 && dist() > startDist * 1.18) {
+        const [a, b] = [...pts.values()];
+        startDist = 0;
+        fire((a.x + b.x) / 2, (a.y + b.y) / 2);
+      }
+    };
+    const onUp = (e) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) startDist = 0;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("dblclick", onDbl);
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("dblclick", onDbl);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+    };
+  }, [projection, onZoomIn]);
+
   const placed = useMemo(() => {
     if (!projection) return [];
     return markers
-      .filter((m) => filter === "all" || m.category === filter)
+      .filter((m) => matchesFilters(m, filter, type))
       .map((m) => {
         const [x, y] = projection([m.lng, m.lat]);
         return { ...m, x, y };
       });
-  }, [markers, projection, filter]);
+  }, [markers, projection, filter, type]);
 
   const shapes = useMemo(() => {
     if (!fc) return [];
@@ -108,7 +205,7 @@ export default function IndiaMap({ states, markers = [], filter, selected, onSel
   const countFor = (slug) => {
     const s = states?.[slug]?.stats;
     if (!s) return 0;
-    return filter === "all" ? s.total : s[filter] || 0;
+    return countOf(s, filter, type);
   };
 
   function move(e, slug) {
@@ -124,8 +221,9 @@ export default function IndiaMap({ states, markers = [], filter, selected, onSel
   const hovered = hover && shapes.find((s) => s.slug === hover.slug);
 
   return (
-    <div ref={wrapRef} className={styles.wrap} onPointerLeave={() => setHover(null)}>
+    <div ref={wrapRef} className={`${styles.wrap} ${onZoomIn ? styles.pinchable : ""}`} onPointerLeave={() => setHover(null)}>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
         className={styles.svg}
         role="img"
@@ -138,8 +236,15 @@ export default function IndiaMap({ states, markers = [], filter, selected, onSel
         </defs>
 
         <g className={fc ? styles.statesIn : styles.states}>
+          {/* Coastline and borders: every state stroked thick underneath, so
+              only the outer half shows around the country's edge. */}
+          <g className={styles.outline} aria-hidden="true">
+            {shapes.map((s) => (
+              <path key={`o-${s.slug}`} d={s.d} />
+            ))}
+          </g>
           {shapes.map((s) => {
-            const dim = filter !== "all" && countFor(s.slug) === 0;
+            const dim = (filter !== "all" || type !== "all") && countFor(s.slug) === 0;
             const isHover = hover?.slug === s.slug;
             return (
               <path
@@ -239,6 +344,7 @@ export default function IndiaMap({ states, markers = [], filter, selected, onSel
             name={hovered.name}
             data={states?.[hovered.slug]}
             filter={filter}
+            type={type}
             style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}
             flip={flip}
           />
@@ -250,16 +356,25 @@ export default function IndiaMap({ states, markers = [], filter, selected, onSel
   );
 }
 
-function StatCard({ name, data, filter, style, flip }) {
+/** Places in a state's stats that pass both filters. */
+function countOf(s, filter, type) {
+  const t = type === "all" ? s : s.types?.[type];
+  if (!t) return 0;
+  return filter === "all" ? t.total : t[filter] || 0;
+}
+
+function StatCard({ name, data, filter, type, style, flip }) {
   const s = data?.stats;
+  const kind = type !== "all" ? placeCategory(type) : null;
+  const what = [filter !== "all" ? filter : null, kind ? kind.label.toLowerCase() : null].filter(Boolean).join(" ");
   return (
     <div className={`${styles.card} ${flip ? styles.cardFlip : ""}`} style={style} role="status">
       <div className={styles.cardName}>{name}</div>
       {s && s.total > 0 ? (
         <>
           <div className={styles.cardBig}>
-            {filter === "all" ? s.total : s[filter] || 0}
-            <span>{filter === "all" ? " places" : ` ${filter}`}</span>
+            {countOf(s, filter, type)}
+            <span>{what ? ` ${what}` : " places"}</span>
           </div>
           <div className={styles.cardRows}>
             <span className={styles.rowPopular}>{s.popular} popular</span>

@@ -51,3 +51,33 @@ The homepage is built around an interactive map of India (`components/map/`).
 - **Categories:** every city and attraction is `popular`, `underrated` or `rare`, with an optional `location` (GeoJSON point). Admins set both from the **Map details** section of `/admin`.
 - **Rare places** are hidden from anyone who hasn't unlocked them. All public reads go through `lib/places/visibility.js`; locked places only expose their state and a randomly offset area (`approxLocation`). Users unlock rare places after `RARE_UNLOCK_CONTRIBUTIONS` (default 3) of their submissions are approved. Admins and the person who submitted a place always see it.
 - **Photo review.** Photos from people with fewer than `PHOTO_TRUST_CONTRIBUTIONS` (default 1) approved contributions wait in the admin panel's "Photos to review" list. Admins and trusted contributors' photos go live straight away. Anyone can report a live photo, tip or comment, and reports land in the admin panel.
+
+### Email and removal requests
+
+- **Email (verification, password reset):** set `GMAIL_USER` and `GMAIL_APP_PASSWORD` (an app password from a Gmail account with 2-Step Verification), plus `APP_URL` in production. Brevo or Resend (`BREVO_API_KEY` / `RESEND_API_KEY` with `EMAIL_FROM`) also work. Until one is set, sign-ups don't need to confirm their email. Once it is set, new accounts can't log in until they open the confirmation link.
+- **Contact address on the policy pages:** set `CONTACT_EMAIL` (falls back to `GMAIL_USER`).
+- **Editing and deleting:** authors edit or delete their places from the place page or their account page; admins can edit every field (including type and status) and restore removed places from the admin panel. Account deletion lives on the account page and keeps recommended places without the author's name.
+- **Policies:** `/terms`, `/privacy`, `/guidelines`. They are a starting point, not legal advice.
+- **React Bits:** `components/reactbits/` holds BlurText and CountUp from reactbits.dev (MIT + Commons Clause).
+- **Removal requests:** people can ask to take down a place they recommended or a photo they added ("Request removal" on the place page, "Remove my photo" on the photo). Requests wait in the admin panel; approving hides the place (status `rejected`, restorable) or deletes the photo. Stored in the `removalrequests` collection.
+
+## Place categories (cafe, beach, fort…)
+
+Every city, spot and place can have one category, separate from Popular / Underrated / Rare. **To add, rename or remove categories, edit `lib/places/placeCategories.js`** (instructions are at the top of that file) and redeploy. Places save the category `id`, so change a label freely but never reuse an id.
+
+- Stored in the optional `placeCategory` field on subplaces and attractions (no enum, so removing a category never breaks saved places).
+- Picked in /recommend, the state and area "recommend" forms, and the admin panel (which can also clear it).
+- Shown on map cards, cluster lists, carousels, the state explorer, state, area and place pages, nearby lists and traveller profiles.
+- Filterable on the homepage (both maps and the carousel), the state explorer, state pages, area pages and the search box.
+- Locked rare places never carry their category.
+
+## Street-level map (MapLibre)
+
+Zooming in on the homepage map, the state explorer and the location picker on `/recommend` use a MapLibre map in BharatYana's own style (`components/geomap/`).
+
+- **Tiles:** MapTiler vector tiles (OpenMapTiles schema). Set `NEXT_PUBLIC_MAPTILER_KEY`. The provider lives in `components/geomap/tiles.js`; to move to Protomaps, add a source there and a matching layer list in `brandStyle.js`.
+- **Style:** `brandStyle.js`. Provider POIs, boundaries and country/state labels are left out on purpose. India's boundaries are drawn from DataMeet's full-detail state boundaries (`States/Admin2.shp` in github.com/datameet/maps): `public/maps/india-boundaries.json` (light, country zoom) and `india-boundaries-detail.json` (every island, loaded once you zoom past state level). Rebuild with `DATAMEET_MAPS=<clone> node scripts/build-maps.mjs`.
+- **Labels:** Inter glyphs are served from `public/map-glyphs/` (SIL OFL), so they don't depend on the tile provider.
+- **Attribution:** MapTiler and OpenStreetMap credits and the MapTiler logo are required on the free plan. Don't remove them.
+- **In-view loading:** the homepage map asks `/api/map/points?bbox=w,s,e,n` for the area in view (plus a margin) and remembers what it has loaded (`components/geomap/pointsStore.js`). The server filters its 30-second in-memory cache, not MongoDB, and only by the point a visitor may see (the blurred area for locked rare places). There is deliberately no geo index: places are embedded in state documents, so an index could only select whole states.
+- **Rare places:** the map reads `/api/map/points` and `/api/map/:state`, both filtered by `lib/places/visibility.js`. `node scripts/check-rare-privacy.mjs <url>` checks that no locked rare place exposes more than its state and blurred area, and that `?bbox=` never selects by the real spot.

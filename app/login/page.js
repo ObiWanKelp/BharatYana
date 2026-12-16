@@ -1,17 +1,44 @@
 "use client";
 import { BRAND, titled } from "@/lib/brand";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import styles from "../auth.module.css";
 import Icon from "@/components/Icon";
 
 export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const params = useSearchParams();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
+  const [unverified, setUnverified] = useState(false);
+  const [notice, setNotice] = useState(
+    params.get("verified") === "1" ? "Your email is confirmed. Log in to get started." : "",
+  );
   const [loading, setLoading] = useState(false);
+
+  async function resend() {
+    setError("");
+    const res = await fetch("/api/auth/verify-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: form.email }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setUnverified(false);
+      setNotice(data.message);
+    } else setError(data.message || "Couldn't send the link. Try again in a while.");
+  }
 
   function handleChange(e) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -20,6 +47,8 @@ export default function LoginPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setNotice("");
+    setUnverified(false);
     setLoading(true);
 
     try {
@@ -32,6 +61,7 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
+        setUnverified(data.code === "EMAIL_UNVERIFIED");
         setError(
           data.message || "Login failed. Please check your credentials.",
         );
@@ -55,7 +85,20 @@ export default function LoginPage() {
           <p>Sign in to your {BRAND.name} account</p>
         </div>
 
-        {error && <div className="alert alert-error">{error}</div>}
+        {notice && <div className="alert alert-success">{notice}</div>}
+        {error && (
+          <div className="alert alert-error">
+            {error}
+            {unverified && (
+              <>
+                {" "}
+                <button type="button" className={styles.inlineLink} onClick={resend}>
+                  Send the link again
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">

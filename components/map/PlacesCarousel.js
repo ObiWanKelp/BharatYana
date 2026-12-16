@@ -1,4 +1,5 @@
 "use client";
+import CategoryTag from "@/components/categories/CategoryTag";
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "./PlacesCarousel.module.css";
@@ -61,7 +62,10 @@ export default function PlacesCarousel({ places, onLockedClick, emptyText }) {
                   )}
                 </div>
                 <div className={styles.body}>
-                  <span className={`pill pill-${p.category}`}>{LABEL[p.category]}</span>
+                  <span className={styles.chips}>
+                    <span className={`pill pill-${p.category}`}>{LABEL[p.category]}</span>
+                    <CategoryTag id={p.placeCategory} size="sm" className={styles.tagOnPhoto} />
+                  </span>
                   <h3 className={styles.name}>{p.name}</h3>
                   <p className={styles.where}>
                     {p.kind === "city" ? p.stateName : `${p.cityName}, ${p.stateName}`}

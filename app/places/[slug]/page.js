@@ -11,6 +11,10 @@ import styles from "./page.module.css";
 import Breadcrumbs from "@/components/nav/Breadcrumbs";
 import { mapSlugFor } from "@/lib/places/mapData";
 import Icon from "@/components/Icon";
+import ShareButton from "@/components/manage/ShareButton";
+import CategoryTag from "@/components/categories/CategoryTag";
+import FilterScope, { FilterItem } from "@/components/categories/FilterScope";
+import { isPlaceCategory } from "@/lib/places/placeCategories";
 
 export const revalidate = 30;
 
@@ -48,6 +52,7 @@ export default async function PlacePage({ params }) {
         image: s.image || null,
         description: s.description || null,
         category: s.category || "popular",
+        placeCategory: isPlaceCategory(s.placeCategory) ? s.placeCategory : null,
         avgRating: s.avgRating || 0,
         totalRatings: s.totalRatings || 0,
       })),
@@ -76,6 +81,9 @@ export default async function PlacePage({ params }) {
           {place.description && (
             <p className={styles.placeDesc}>{place.description}</p>
           )}
+          <div style={{ marginTop: 16 }}>
+            <ShareButton title={`${place.name} on ${BRAND.name}`} text={`Places worth visiting in ${place.name}`} />
+          </div>
         </div>
       </section>
 
@@ -92,10 +100,11 @@ export default async function PlacePage({ params }) {
               </p>
             </div>
           ) : (
+            <FilterScope categories={place.subplaces.map((s) => s.placeCategory)}>
             <div className="grid-cards">
               {place.subplaces.map((sub) => (
+                <FilterItem key={sub._id} category={sub.placeCategory}>
                 <Link
-                  key={sub._id}
                   href={`/places/${place.slug}/${sub._id}`}
                   className={styles.subCardLink}
                 >
@@ -115,6 +124,7 @@ export default async function PlacePage({ params }) {
 
                     <div className={styles.subBody}>
                       <span className={`pill pill-${sub.category}`}>{sub.category}</span>
+                      <CategoryTag id={sub.placeCategory} size="sm" />
                       <h3 className={styles.subName}>{sub.name}</h3>
                       {sub.description && (
                         <p className={styles.subDesc}>{sub.description}</p>
@@ -130,8 +140,10 @@ export default async function PlacePage({ params }) {
                     </div>
                   </article>
                 </Link>
+                </FilterItem>
               ))}
             </div>
+            </FilterScope>
           )}
 
           {lockedCount > 0 && (

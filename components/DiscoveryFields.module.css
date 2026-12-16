@@ -1,16 +1,20 @@
 .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .opt {
   text-align: left; border: 1px solid var(--line); background: var(--surface);
-  border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit;
+  border-radius: var(--radius-sm); padding: 14px 16px; cursor: pointer; font: inherit;
   display: flex; flex-direction: column; gap: 2px; transition: border-color 160ms, background 160ms;
 }
-.opt strong { font-weight: 500; font-size: 0.9rem; }
+.opt:hover { border-color: var(--sand-dark); }
+.opt strong { font-weight: 600; font-size: 0.98rem; }
 .opt span { font-size: 0.75rem; color: var(--text-muted); line-height: 1.35; }
-.popular.on { border-color: var(--popular); background: var(--popular-soft); }
-.underrated.on { border-color: var(--underrated); background: var(--underrated-soft); }
-.rare.on { border-color: var(--rare); background: var(--rare-soft); }
+.popular.on { border-color: var(--popular); background: var(--popular-soft); box-shadow: inset 0 0 0 1px var(--popular); }
+.popular.on strong { color: var(--popular); }
+.underrated.on { border-color: var(--underrated); background: var(--underrated-soft); box-shadow: inset 0 0 0 1px var(--underrated); }
+.underrated.on strong { color: var(--underrated); }
+.rare.on { border-color: var(--rare); background: var(--rare-soft); box-shadow: inset 0 0 0 1px var(--rare); }
+.rare.on strong { color: var(--rare); }
 .note { font-size: 0.78rem; color: var(--rare); }
 @media (max-width: 560px) { .options { grid-template-columns: 1fr; } }
 .types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.typeOn { border-color: var(--ink); background: var(--surface-2); }
+.typeOn { border-color: var(--ink); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--ink); }
 @media (max-width: 560px) { .types { grid-template-columns: 1fr; } }

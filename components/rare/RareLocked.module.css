@@ -1,6 +1,6 @@
 .wrap { min-height: calc(100vh - var(--nav-h)); display: grid; place-items: center; padding: 48px 20px; }
 .card { max-width: 520px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 48px 40px; box-shadow: var(--shadow-card); }
-.badge { display: inline-block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--rare); background: var(--rare-soft); padding: 6px 12px; border-radius: 999px; }
+.badge { display: inline-block; font-size: 12px; letter-spacing: 0.01em;  color: var(--rare); background: var(--rare-soft); padding: 6px 12px; border-radius: 999px; }
 .title { font-family: var(--font-display); font-weight: 500; font-size: 32px; margin: 18px 0 12px; }
 .text, .hint { color: var(--text-muted); }
 .hint { font-size: 14px; margin-top: 12px; }

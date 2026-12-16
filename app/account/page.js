@@ -1,4 +1,4 @@
-import { BRAND, titled } from "@/lib/brand";
+import { titled } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/getCurrentUser";
@@ -6,12 +6,55 @@ import LogoutButton from "@/components/LogoutButton";
 import styles from "./page.module.css";
 import { connectDB } from "@/lib/db";
 import { getAccountDashboard } from "@/lib/account";
-import Icon from "@/components/Icon";
 import User from "@/models/User";
 import ProfilePictureEditor from "@/components/account/ProfilePictureEditor";
 import { VerifyEmailNotice, LogoutEverywhere } from "@/components/account/AccountSecurity";
+import DeleteAccount from "@/components/account/DeleteAccount";
+import ManagePlace from "@/components/manage/ManagePlace";
 
-export const metadata = { title: titled("My Account") };
+export const metadata = { title: titled("My account") };
+export const dynamic = "force-dynamic";
+
+const hrefOf = (r) =>
+  r.attractionId ? `/places/${r.placeSlug}/${r.subplaceId}/${r.attractionId}` : `/places/${r.placeSlug}/${r.subplaceId}`;
+const whereOf = (r) => (r.attractionId ? `${r.cityName}, ${r.place}` : r.place);
+const STATUS_LABEL = { approved: "Live", pending: "In review", rejected: "Removed" };
+
+function Section({ title, count, empty, children }) {
+  return (
+    <section className={styles.section}>
+      <div className={styles.sectionHead}>
+        <h2>{title}</h2>
+        {count > 0 && <span className={styles.count}>{count}</span>}
+      </div>
+      {count === 0 ? <p className={styles.empty}>{empty}</p> : <ul className={styles.list}>{children}</ul>}
+    </section>
+  );
+}
+
+function Row({ item, right, quote, tools }) {
+  const live = item.status === undefined || item.status === "approved";
+  const inner = (
+    <>
+      <div className={styles.rowText}>
+        <strong>{item.name}</strong>
+        <span>{whereOf(item)}</span>
+        {quote && <q>{quote}</q>}
+      </div>
+      {right}
+    </>
+  );
+  return (
+    <li className={tools ? styles.withTools : undefined}>
+      {live ? (
+        <Link href={hrefOf(item)} className={styles.row}>{inner}</Link>
+      ) : (
+        <div className={`${styles.row} ${styles.rowStatic}`}>{inner}</div>
+      )}
+      {tools}
+    </li>
+  );
+}
 
 export default async function AccountPage() {
   const user = await getCurrentUser();
@@ -19,247 +62,124 @@ export default async function AccountPage() {
 
   await connectDB();
   const dashboard = await getAccountDashboard(user);
-  const me = await User.findById(user.id).select("picture emailVerified").lean();
+  const me = await User.findById(user.id).select("+password picture emailVerified createdAt").lean();
+  const a = dashboard.activity;
+  const stats = [
+    { n: a.recommendations, label: "Recommended" },
+    { n: a.saved, label: "Saved" },
+    { n: a.visited, label: "Visited" },
+    { n: a.ratings, label: "Ratings" },
+    { n: a.comments, label: "Comments" },
+  ];
 
   return (
     <div className={styles.page}>
-      <div className={styles.card}>
-        <div className={styles.header}>
-          {me?.emailVerified === false && <VerifyEmailNotice email={user.email} />}
-          <ProfilePictureEditor name={user.name} initialPicture={me?.picture || null} />
-          <h1>{user.name || "—"}</h1>
-          <p>{user.email}</p>
-          <span
-            className={`${styles.roleBadge} ${
-              user.role === "admin"
-                ? styles.roleBadgeAdmin
-                : styles.roleBadgeUser
-            }`}
-          >
-            {user.role || "user"}
-          </span>
-          <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 16, flexWrap: "wrap" }}>
-            <Link href={`/travellers/${user.id}`} className="btn btn-secondary">
-              View your traveller profile
+      <header className={styles.hero}>
+        <div className={styles.heroInner}>
+          <ProfilePictureEditor name={user.name} initialPicture={me?.picture || null} tone="dark" />
+          <div className={styles.heroText}>
+            <h1>{user.name || "Traveller"}</h1>
+            <p>
+              {user.email}
+              {user.role === "admin" && <span className={styles.adminPill}>Admin</span>}
+            </p>
+            {me?.createdAt && (
+              <p className={styles.since}>
+                Member since {new Date(me.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
+              </p>
+            )}
+          </div>
+          <div className={styles.heroActions}>
+            <Link href={`/travellers/${user.id}`} className={`btn ${styles.btnLight}`}>
+              View public profile
             </Link>
-            <Link href="/recommend" className="btn btn-primary">
+            <Link href="/recommend" className={`btn ${styles.btnAccent}`}>
               Recommend a place
             </Link>
           </div>
         </div>
+        <dl className={styles.stats}>
+          {stats.map((s) => (
+            <div key={s.label}>
+              <dt>{s.n}</dt>
+              <dd>{s.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
 
-        <div className={styles.activitySection}>
-          <h2>Activity</h2>
-          <div className={styles.activityGrid}>
-            <div className={styles.activityCard}>
-              <span><Icon name="heart" size={20} /></span>
-              <strong>{dashboard.activity.saved}</strong>
-              <small>Saved</small>
-            </div>
-            <div className={styles.activityCard}>
-              <span><Icon name="visited" size={20} /></span>
-              <strong>{dashboard.activity.visited}</strong>
-              <small>Visited</small>
-            </div>
-            <div className={styles.activityCard}>
-              <span><Icon name="star" size={20} /></span>
-              <strong>{dashboard.activity.ratings}</strong>
-              <small>Ratings</small>
-            </div>
-            <div className={styles.activityCard}>
-              <span><Icon name="note" size={20} /></span>
-              <strong>{dashboard.activity.recommendations}</strong>
-              <small>Recommendations</small>
-            </div>
-            <div className={styles.activityCard}>
-              <span><Icon name="comment" size={20} /></span>
-              <strong>{dashboard.activity.comments}</strong>
-              <small>Comments</small>
-            </div>
-          </div>
+      {me?.emailVerified === false && (
+        <div className={styles.narrow}>
+          <VerifyEmailNotice email={user.email} />
         </div>
+      )}
 
-        <div className={styles.placeholderSection}>
-          <h2>My Recommendations</h2>
-
-          {dashboard.recommendations.length === 0 ? (
-            <p>You haven't submitted any recommendations yet.</p>
-          ) : (
-            <div className={styles.list}>
-              {dashboard.recommendations.map((rec) => (
-                <Link
-                  key={rec.attractionId ?? rec.subplaceId}
-                  href={
-                    rec.attractionId
-                      ? `/places/${rec.placeSlug}/${rec.subplaceId}/${rec.attractionId}`
-                      : `/places/${rec.placeSlug}/${rec.subplaceId}`
-                  }
-                  className={styles.listItem}
-                >
-                  <div>
-                    <h3>{rec.name}</h3>
-                    <p>
-                      {rec.attractionId
-                        ? `${rec.cityName} · ${rec.place}`
-                        : rec.place}
-                    </p>
-                  </div>
-
-                  <span
-                    className={`${styles.statusBadge} ${
-                      rec.status === "approved"
-                        ? styles.approved
-                        : rec.status === "pending"
-                          ? styles.pending
-                          : styles.rejected
-                    }`}
-                  >
-                    {rec.status}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className={styles.placeholderSection}>
-          <h2>Saved Places</h2>
-          {dashboard.savedPlaces.length === 0 ? (
-            <p>You haven't saved any places yet.</p>
-          ) : (
-            <div className={styles.list}>
-              {dashboard.savedPlaces.map((place) => (
-                <Link
-                  key={place.attractionId ?? place.subplaceId}
-                  href={
-                    place.attractionId
-                      ? `/places/${place.placeSlug}/${place.subplaceId}/${place.attractionId}`
-                      : `/places/${place.placeSlug}/${place.subplaceId}`
-                  }
-                  className={styles.listItem}
-                >
-                  <div>
-                    <h3>{place.name}</h3>
-                    <p>
-                      {place.attractionId
-                        ? `${place.cityName} · ${place.place}`
-                        : place.place}
-                    </p>
-                  </div>
-                  <span className={styles.statusBadge}>
-                    ★ {place.avgRating?.toFixed(1) ?? "—"}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className={styles.placeholderSection}>
-          <h2>Visited Places</h2>
-          {dashboard.visitedPlaces.length === 0 ? (
-            <p>You haven't marked any places as visited yet.</p>
-          ) : (
-            <div className={styles.list}>
-              {dashboard.visitedPlaces.map((place) => (
-                <Link
-                  key={place.attractionId ?? place.subplaceId}
-                  href={
-                    place.attractionId
-                      ? `/places/${place.placeSlug}/${place.subplaceId}/${place.attractionId}`
-                      : `/places/${place.placeSlug}/${place.subplaceId}`
-                  }
-                  className={styles.listItem}
-                >
-                  <div>
-                    <h3>{place.name}</h3>
-                    <p>
-                      {place.attractionId
-                        ? `${place.cityName} · ${place.place}`
-                        : place.place}
-                    </p>
-                  </div>
-                  <span className={`${styles.statusBadge} ${styles.approved}`}>
-                    Visited
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className={styles.placeholderSection}>
-          <h2>My Ratings</h2>
-          {dashboard.ratings.length === 0 ? (
-            <p>You haven't rated any places yet.</p>
-          ) : (
-            <div className={styles.list}>
-              {dashboard.ratings.map((rating) => (
-                <Link
-                  key={rating.attractionId ?? rating.subplaceId}
-                  href={
-                    rating.attractionId
-                      ? `/places/${rating.placeSlug}/${rating.subplaceId}/${rating.attractionId}`
-                      : `/places/${rating.placeSlug}/${rating.subplaceId}`
-                  }
-                  className={styles.listItem}
-                >
-                  <div>
-                    <h3>{rating.name}</h3>
-                    <p>
-                      {rating.attractionId
-                        ? `${rating.cityName} · ${rating.place}`
-                        : rating.place}
-                    </p>
-                  </div>
-                  <span className={styles.statusBadge}>
-                    {"★".repeat(rating.stars)}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className={styles.placeholderSection}>
-          <h2>Recent Comments</h2>
-          {dashboard.comments.length === 0 ? (
-            <p>You haven't posted any comments yet.</p>
-          ) : (
-            <div className={styles.list}>
-              {dashboard.comments.map((comment, index) => (
-                <Link
-                  key={`${comment.attractionId ?? comment.subplaceId}-${index}`}
-                  href={
-                    comment.attractionId
-                      ? `/places/${comment.placeSlug}/${comment.subplaceId}/${comment.attractionId}`
-                      : `/places/${comment.placeSlug}/${comment.subplaceId}`
-                  }
-                  className={styles.listItem}
-                >
-                  <div>
-                    <h3>{comment.name}</h3>
-                    <p>
-                      {comment.attractionId
-                        ? `${comment.cityName} · ${comment.place}`
-                        : comment.place}
-                    </p>
-                    <p>“{comment.text}”</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          <Section title="My recommendations" count={dashboard.recommendations.length} empty="You haven't recommended any places yet.">
+            {dashboard.recommendations.map((r) => (
+              <Row
+                key={r.attractionId ?? r.subplaceId}
+                item={r}
+                right={<span className={`${styles.status} ${styles[r.status]}`}>{STATUS_LABEL[r.status] || r.status}</span>}
+                tools={
+                  r.status !== "rejected" && (
+                    <ManagePlace
+                      endpoint={`/api/places/${r.placeSlug}/subplaces/${r.subplaceId}${r.attractionId ? `/attractions/${r.attractionId}` : ""}`}
+                      initial={r.initial}
+                      isOwner
+                      isAttraction={Boolean(r.attractionId)}
+                      parentHref="/account"
+                      tone="light"
+                      stay
+                      showWho={false}
+                      buttonLabel="Edit or delete"
+                    />
+                  )
+                }
+              />
+            ))}
+          </Section>
+          <Section title="Saved" count={dashboard.savedPlaces.length} empty="Places you save show up here.">
+            {dashboard.savedPlaces.map((p) => (
+              <Row key={p.attractionId ?? p.subplaceId} item={p} right={<span className={styles.meta}>★ {p.avgRating ? p.avgRating.toFixed(1) : "—"}</span>} />
+            ))}
+          </Section>
+          <Section title="Visited" count={dashboard.visitedPlaces.length} empty="Mark places as visited to keep a list here.">
+            {dashboard.visitedPlaces.map((p) => (
+              <Row key={p.attractionId ?? p.subplaceId} item={p} />
+            ))}
+          </Section>
+          <Section title="My ratings" count={dashboard.ratings.length} empty="You haven't rated any places yet.">
+            {dashboard.ratings.map((r) => (
+              <Row key={r.attractionId ?? r.subplaceId} item={r} right={<span className={styles.stars} aria-label={`${r.stars} stars`}>{"★".repeat(r.stars)}</span>} />
+            ))}
+          </Section>
+          <Section title="Recent comments" count={dashboard.comments.length} empty="Your comments on places show up here.">
+            {dashboard.comments.map((c, i) => (
+              <Row key={`${c.attractionId ?? c.subplaceId}-${i}`} item={c} quote={c.text} />
+            ))}
+          </Section>
         </div>
 
-        <div className={styles.actions}>
-          {user.role === "admin" && (
-            <Link href="/admin" className="btn btn-secondary">
-              Admin Panel
-            </Link>
-          )}
-          <LogoutButton />
-        </div>
-
-        <div style={{ marginTop: 20 }}>
-          <LogoutEverywhere />
-        </div>
+        <aside className={styles.side}>
+          <section className={styles.panel}>
+            <h2>Account</h2>
+            <div className={styles.panelActions}>
+              {user.role === "admin" && (
+                <Link href="/admin" className="btn btn-ghost">Admin panel</Link>
+              )}
+              <LogoutButton className="btn btn-ghost" />
+            </div>
+            <LogoutEverywhere />
+            <DeleteAccount needsPassword={Boolean(me?.password)} />
+          </section>
+          <p className={styles.legal}>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/guidelines">Community guidelines</Link>
+          </p>
+        </aside>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@
   width: 100%; font: 400 0.95rem var(--font-body); padding: 0.75rem 0.9rem; resize: vertical;
   border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); outline: none;
 }
-.form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(180, 88, 47, 0.12); }
+.form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(21, 19, 15, 0.08); }
 .extras { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
 .chip, .pin {
   display: inline-flex; align-items: center; gap: 6px; font: 500 0.8rem var(--font-body); color: var(--ink);

@@ -1,0 +1,45 @@
+.wrap {
+  position: absolute; inset: 0; z-index: 3;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  /* Stop the page from rubber-banding while the map is being dragged. */
+  overscroll-behavior: contain;
+}
+
+.topBar {
+  position: absolute; z-index: 4; top: 12px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; gap: 8px; pointer-events: none;
+}
+.topBar > * { pointer-events: auto; }
+.back, .explore {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 14px; border-radius: 999px;
+  font: 500 13px var(--font-body); cursor: pointer; white-space: nowrap;
+  box-shadow: var(--shadow-card);
+}
+.back { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.back:hover { border-color: var(--sand-dark); }
+.explore { background: var(--accent); color: #fff; border: none; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+.explore:hover { background: var(--accent-lt); }
+
+.zoomCtl {
+  position: absolute; right: 12px; bottom: 40px; z-index: 2;
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+.zoomCtl button { width: 36px; height: 36px; border: none; background: transparent; font-size: 18px; color: var(--ink); cursor: pointer; }
+.zoomCtl button + button { border-top: 1px solid var(--line); }
+.zoomCtl button:hover { background: var(--surface-2); }
+
+.note {
+  position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 3;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 8px 12px; font-size: 13px; color: var(--text-muted); max-width: 90%;
+}
+/* On phones the legend is hidden, so the bar can take the full width. */
+@media (max-width: 640px) {
+  .zoomCtl { display: none; }
+}

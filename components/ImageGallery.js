@@ -1,5 +1,6 @@
 "use client";
 
+import DeletePhotoButton from "@/components/manage/DeletePhotoButton";
 import { useState } from "react";
 import Image from "next/image";
 import styles from "./ImageGallery.module.css";
@@ -14,6 +15,8 @@ export default function ImageGallery({
   name = "",
   isLoggedIn,
   uploadEndpoint,
+  // Lets people ask to remove photos they added: { userId, slug, subId, attractionId? }
+  owner = null,
 }) {
   // Community photos carry an _id and can be reported; the cover image cannot.
   const [current, setCurrent] = useState(0);
@@ -55,7 +58,16 @@ export default function ImageGallery({
               </Link>
             )}
 
-            {uploadEndpoint && images[current]?._id && (
+            {uploadEndpoint && images[current]?._id && owner?.userId && (owner.isAdmin || images[current]?.by?._id === owner.userId) ? (
+              <div className={styles.reportSlot}>
+                <DeletePhotoButton
+                  key={images[current]._id}
+                  endpoint={uploadEndpoint}
+                  photoId={images[current]._id}
+                  label={images[current]?.by?._id === owner.userId ? "Delete my photo" : "Delete photo"}
+                />
+              </div>
+            ) : uploadEndpoint && images[current]?._id && (
               <div className={styles.reportSlot}>
                 <ReportButton
                   endpoint={uploadEndpoint}

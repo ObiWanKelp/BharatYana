@@ -10,12 +10,16 @@ import ApproveAttractionButton from "./ApproveAttractionButton";
 import RejectAttractionButton from "./RejectAttractionButton";
 import DiscoveryEditor from "./DiscoveryEditor";
 import ReportActions from "./ReportActions";
+import RemovalActions from "./RemovalActions";
+import { openRemovals } from "@/lib/places/removals";
 import PhotoReviewActions from "./PhotoReviewActions";
 import User from "@/models/User";
 import Report from "@/models/Report";
 import "@/models/User";
 import styles from "./page.module.css";
 import Icon from "@/components/Icon";
+import ManagePlace from "@/components/manage/ManagePlace";
+import { editInitial } from "@/lib/places/editInitial";
 
 export const metadata = { title: titled("Admin Panel") };
 export const revalidate = 0; // always fresh
@@ -36,11 +40,14 @@ export default async function AdminPage() {
           type: "subplace",
           _id: sub._id.toString(),
           placeId: place._id.toString(),
+          endpoint: `/api/places/${place.slug}/subplaces/${sub._id}`,
+          initial: editInitial(sub),
           stateName: place.name,
           name: sub.name,
           image: sub.image,
           description: sub.description,
           category: sub.category || "popular",
+            placeCategory: sub.placeCategory || null,
           placeType: sub.placeType || "area",
           location: sub.location?.coordinates?.length === 2
             ? { lat: sub.location.coordinates[1], lng: sub.location.coordinates[0] }
@@ -56,6 +63,8 @@ export default async function AdminPage() {
               type: "attraction",
               _id: attr._id.toString(),
               placeId: place._id.toString(),
+              endpoint: `/api/places/${place.slug}/subplaces/${sub._id}/attractions/${attr._id}`,
+              initial: editInitial(attr),
               subplaceId: sub._id.toString(),
               stateName: place.name,
               subplaceName: sub.name,
@@ -63,6 +72,7 @@ export default async function AdminPage() {
               image: attr.image,
               description: attr.description,
           category: attr.category || "popular",
+          placeCategory: attr.placeCategory || null,
           location: attr.location?.coordinates?.length === 2
             ? { lat: attr.location.coordinates[1], lng: attr.location.coordinates[0] }
             : null,
@@ -90,11 +100,14 @@ export default async function AdminPage() {
           {
             key: sub._id.toString(),
             placeId: place._id.toString(),
+            endpoint: `/api/places/${place.slug}/subplaces/${sub._id}`,
+            initial: editInitial(sub),
             subplaceId: sub._id.toString(),
             name: sub.name,
             label: sub.placeType === "spot" ? "Spot" : "Area",
             placeType: sub.placeType || "area",
             category: sub.category || "popular",
+            placeCategory: sub.placeCategory || null,
             location: loc(sub),
           },
           ...(sub.attractions || [])
@@ -102,16 +115,40 @@ export default async function AdminPage() {
             .map((a) => ({
               key: a._id.toString(),
               placeId: place._id.toString(),
+              endpoint: `/api/places/${place.slug}/subplaces/${sub._id}/attractions/${a._id}`,
+              initial: editInitial(a),
               subplaceId: sub._id.toString(),
               attractionId: a._id.toString(),
               name: a.name,
               label: `Place in ${sub.name}`,
               category: a.category || "popular",
+              placeCategory: a.placeCategory || null,
               location: loc(a),
             })),
         ]),
     }))
     .filter((g) => g.items.length > 0);
+  const removals = await openRemovals();
+
+  // Removed (rejected or deleted) places, so an admin can restore one.
+  const removed = raw.flatMap((place) =>
+    (place.subplaces || []).flatMap((sub) => [
+      ...(sub.status === "rejected"
+        ? [{ key: String(sub._id), name: sub.name, where: place.name, endpoint: `/api/places/${place.slug}/subplaces/${sub._id}`, initial: editInitial(sub), isAttraction: false }]
+        : []),
+      ...(sub.attractions || [])
+        .filter((a) => a.status === "rejected")
+        .map((a) => ({
+          key: String(a._id),
+          name: a.name,
+          where: `${sub.name}, ${place.name}`,
+          endpoint: `/api/places/${place.slug}/subplaces/${sub._id}/attractions/${a._id}`,
+          initial: editInitial(a),
+          isAttraction: true,
+        })),
+    ]),
+  );
+
   // Open reports, one row per reported item (newest first).
   const openReports = await Report.find({ status: "open" })
     .sort({ createdAt: -1 })
@@ -239,6 +276,45 @@ export default async function AdminPage() {
 
       <section className={styles.stateGroup}>
         <h2 className={styles.stateGroupTitle}>
+          Removal requests {removals.length > 0 && <span className={styles.count}>({removals.length} open)</span>}
+        </h2>
+        {removals.length === 0 ? (
+          <p className={styles.count}>No one has asked to remove a post.</p>
+        ) : (
+          <div className={styles.reports}>
+            {removals.map((r) => (
+              <article key={r._id} className={styles.report}>
+                <div className={styles.reportMain}>
+                  <p className={styles.reportMeta}>
+                    <strong>{r.targetType === "photo" ? "Photo" : "Place"}</strong>:{" "}
+                    {r.href ? <a href={r.href} target="_blank" rel="noopener noreferrer">{r.name}</a> : r.name}
+                    {r.where ? ` · ${r.where}` : ""}
+                    {" · "}asked by{" "}
+                    {r.requester ? <a href={`/travellers/${r.requester._id}`} target="_blank" rel="noopener noreferrer">{r.requester.name}</a> : "a deleted account"}
+                    {r.createdAt ? ` · ${new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}
+                  </p>
+                  {r.reason && <blockquote className={styles.reportText}>{r.reason}</blockquote>}
+                  {r.othersInside > 0 && (
+                    <p className={styles.reportReasons}>
+                      <em>
+                        Removing it also hides {r.othersInside} place{r.othersInside > 1 ? "s" : ""} other people added inside it.
+                      </em>
+                    </p>
+                  )}
+                  {r.url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.url} alt="" className={styles.reportImg} />
+                  )}
+                </div>
+                <RemovalActions requestId={r._id} />
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className={styles.stateGroup}>
+        <h2 className={styles.stateGroupTitle}>
           Reports {reportRows.length > 0 && <span className={styles.count}>({reportRows.length} open)</span>}
         </h2>
         {reportRows.length === 0 ? (
@@ -314,11 +390,23 @@ export default async function AdminPage() {
                     {item.description && (
                       <p className={styles.desc}>{item.description}</p>
                     )}
+                    <ManagePlace
+                      endpoint={item.endpoint}
+                      initial={item.initial}
+                      isAdmin
+                      isAttraction={item.type !== "subplace"}
+                      parentHref="/admin"
+                      tone="light"
+                      stay
+                      showWho={false}
+                      buttonLabel="Edit everything"
+                    />
                     <DiscoveryEditor
                       placeId={item.placeId}
                       subplaceId={item.type === "subplace" ? item._id : item.subplaceId}
                       attractionId={item.type === "subplace" ? undefined : item._id}
                       category={item.category}
+                      placeCategory={item.placeCategory}
                       location={item.location}
                       placeType={item.placeType}
                     />
@@ -358,6 +446,41 @@ export default async function AdminPage() {
         ))
       )}
 
+      {removed.length > 0 && (
+        <section className={styles.mapSection}>
+          <h2 className={styles.stateGroupTitle}>Removed places</h2>
+          <p className={styles.mapIntro}>
+            Places that were rejected or deleted. Open one and set its status to Approved to bring it back.
+          </p>
+          <details className={styles.mapGroup}>
+            <summary>
+              Removed
+              <span>{removed.length} place{removed.length !== 1 ? "s" : ""}</span>
+            </summary>
+            <ul>
+              {removed.map((r) => (
+                <li key={r.key}>
+                  <div className={styles.mapName}>
+                    {r.name} <span>{r.where}</span>
+                  </div>
+                  <ManagePlace
+                    endpoint={r.endpoint}
+                    initial={r.initial}
+                    isAdmin
+                    isAttraction={r.isAttraction}
+                    parentHref="/admin"
+                    tone="light"
+                    stay
+                    showWho={false}
+                    buttonLabel="Edit or restore"
+                  />
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      )}
+
       <section className={styles.mapSection}>
         <h2 className={styles.stateGroupTitle}>Map details</h2>
         <p className={styles.mapIntro}>
@@ -380,11 +503,23 @@ export default async function AdminPage() {
                   <div className={styles.mapName}>
                     {item.name} <span>{item.label}</span>
                   </div>
+                  <ManagePlace
+                    endpoint={item.endpoint}
+                    initial={item.initial}
+                    isAdmin
+                    isAttraction={Boolean(item.attractionId)}
+                    parentHref="/admin"
+                    tone="light"
+                    stay
+                    showWho={false}
+                    buttonLabel="Edit everything"
+                  />
                   <DiscoveryEditor
                     placeId={item.placeId}
                     subplaceId={item.subplaceId}
                     attractionId={item.attractionId}
                     category={item.category}
+                    placeCategory={item.placeCategory}
                     location={item.location}
                     placeType={item.placeType}
                   />

@@ -35,7 +35,7 @@ export default function RegisterPage() {
       if (!res.ok) {
         setError(data.message || "Registration failed. Please try again.");
       } else if (data.verify) {
-        setDone(`We've sent a confirmation link to ${form.email}. Open it, then log in to start posting.`);
+        setDone(`We've sent a confirmation link to ${form.email}. Open it to confirm your email, then log in. Check your spam folder if it isn't there in a few minutes.`);
       } else {
         router.push("/login");
       }
@@ -62,6 +62,8 @@ export default function RegisterPage() {
           </div>
         )}
 
+        {!done && (
+        <>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="name">Name</label>
@@ -151,6 +153,8 @@ export default function RegisterPage() {
             }}
           />
         </div>
+        </>
+        )}
 
         <p className={styles.footer}>
           Already have an account? <Link href="/login">Sign in</Link>

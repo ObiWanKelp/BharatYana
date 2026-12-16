@@ -1,59 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap');
 
 /* ── Reset & base ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* Warm, light, minimal palette. The old token names are kept and remapped
-     so every existing page picks up the new look. */
-  --bg:            #F7F3EC;   /* warm off-white page */
-  --surface:       #FFFDF9;   /* cards */
-  --surface-2:     #F1EBE1;   /* subtle fills */
-  --line:          #E6DDCF;
-  --ink:           #2A2520;
-  --accent:        #B4582F;   /* muted terracotta */
-  --accent-lt:     #C9704A;
+  /* Clean daylight palette: neutral paper, deep ink, and colour carried by
+     photographs and the map. The old token names are kept and remapped so
+     every page picks up the look. */
+  --bg:            #F5F4F0;   /* page */
+  --surface:       #FFFFFF;   /* cards */
+  --surface-2:     #EEECE6;   /* fills */
+  --line:          #DEDAD1;
+  --ink:           #15130F;
+  --night:         #141210;   /* dark panels */
+  --night-2:       #1F1C19;
+  --night-line:    rgba(255,255,255,0.12);
+  --accent:        #BF4A1E;   /* sindoor */
+  --accent-lt:     #D25A2C;
 
-  --popular:       #C98B3A;   /* saffron */
-  --popular-soft:  #F6E8D2;
-  --underrated:    #5F8B6B;   /* sage */
-  --underrated-soft:#E3EDE4;
-  --rare:          #7A5C99;   /* dusk plum */
-  --rare-soft:     #ECE5F2;
+  --popular:       #C97412;   /* saffron */
+  --popular-soft:  #FBEBD3;
+  --underrated:    #2E7A50;   /* forest */
+  --underrated-soft:#DDEFE3;
+  --rare:          #6C44A6;   /* plum */
+  --rare-soft:     #EBE3F6;
 
-  --map-1: #EAD29A;  /* mustard */
-  --map-2: #B9C99C;  /* sage */
-  --map-3: #B3D0DC;  /* sky */
-  --map-4: #E5B08F;  /* clay */
+  --map-1: #F2C65C;  /* marigold */
+  --map-2: #93C27A;  /* leaf */
+  --map-3: #86BEDA;  /* sky */
+  --map-4: #EE9670;  /* coral */
 
   --terracotta:    var(--accent);
   --terracotta-lt: var(--accent-lt);
   --indigo:        var(--ink);
-  --indigo-lt:     #4A4239;
+  --indigo-lt:     #3B3631;
   --parchment:     var(--bg);
   --sand:          var(--line);
-  --sand-dark:     #CFC3B1;
+  --sand-dark:     #BDB6AA;
   --text:          var(--ink);
-  --text-muted:    #776E62;
+  --text-muted:    #5C564F;
   --white:         #FFFFFF;
-  --success:       #4F7D5B;
-  --error:         #B5473A;
+  --success:       #2E7A50;
+  --error:         #B3341F;
 
-  --font-display: 'Inter', system-ui, sans-serif;
-  --font-body:    'Inter', system-ui, sans-serif;
+  --font-display: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-body:    'Hanken Grotesk', system-ui, sans-serif;
 
-  --radius-sm:  10px;
-  --radius-md:  16px;
-  --radius-lg:  24px;
+  --radius-sm:  12px;
+  --radius-md:  18px;
+  --radius-lg:  28px;
 
-  --shadow-card:  0 1px 2px rgba(42,37,32,0.04), 0 8px 24px rgba(42,37,32,0.06);
-  --shadow-hover: 0 2px 6px rgba(42,37,32,0.06), 0 18px 40px rgba(42,37,32,0.10);
-  --shadow-float: 0 24px 80px rgba(42,37,32,0.18);
+  --shadow-card:  0 1px 2px rgba(21,19,15,0.05), 0 10px 30px rgba(21,19,15,0.06);
+  --shadow-hover: 0 2px 6px rgba(21,19,15,0.08), 0 20px 44px rgba(21,19,15,0.12);
+  --shadow-float: 0 24px 80px rgba(21,19,15,0.22);
 
   --ease-out: cubic-bezier(.2,.8,.2,1);
 
-  --max-w: 1240px;
-  --nav-h: 68px;
+  --max-w: 1280px;
+  --nav-h: 72px;
+  --frame: 10px;      /* gap between inset panels and the window edge */
 }
 
 html { scroll-behavior: smooth; }
@@ -62,6 +67,7 @@ body {
   font-family: var(--font-body);
   background: var(--parchment);
   color: var(--text);
+  font-size: 1.0625rem;
   line-height: 1.6;
   min-height: 100vh;
   display: flex;
@@ -70,17 +76,18 @@ body {
 }
 
 /* ── Typography ── */
+/* Large headings are light and tightly set; small ones get weight instead. */
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  line-height: 1.15;
+  line-height: 1.08;
   color: var(--ink);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
 }
 
-h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 600; }
-h2 { font-size: clamp(1.5rem, 3vw, 2rem);  font-weight: 600; }
-h3 { font-size: clamp(1.1rem, 2vw, 1.35rem); font-weight: 600; }
-h4 { font-size: 1rem; font-weight: 600; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.25rem); font-weight: 300; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); font-weight: 300; letter-spacing: -0.03em; }
+h3 { font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+h4 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
 
 p { margin-bottom: 0; }
 
@@ -110,9 +117,10 @@ main {
   justify-content: center;
   gap: 0.4rem;
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  padding: 0.55rem 1.25rem;
+  min-height: 44px;
+  padding: 0.6rem 1.35rem;
   border-radius: 999px;
   border: none;
   cursor: pointer;
@@ -124,19 +132,18 @@ main {
 .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
 .btn-primary {
-  background: var(--terracotta);
+  background: var(--ink);
   color: var(--white);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--terracotta-lt);
+  background: var(--accent);
   color: var(--white);
-  box-shadow: 0 6px 18px rgba(180,88,47,0.28);
 }
 
 .btn-secondary {
   background: transparent;
   color: var(--indigo);
-  border: 1.5px solid var(--indigo);
+  border: 1px solid var(--indigo);
 }
 .btn-secondary:hover:not(:disabled) {
   background: var(--indigo);
@@ -145,13 +152,15 @@ main {
 
 .btn-ghost {
   background: transparent;
-  color: var(--text-muted);
-  border: 1.5px solid var(--sand-dark);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 .btn-ghost:hover:not(:disabled) {
   background: var(--sand);
   color: var(--text);
 }
+
+.btn-sm { min-height: 36px; padding: 0.35rem 0.95rem; font-size: 0.88rem; }
 
 /* ── Form elements ── */
 .form-group {
@@ -162,19 +171,18 @@ main {
 }
 
 .form-group label {
-  font-size: 0.825rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--ink);
 }
 
 .form-group input,
-.form-group textarea {
+.form-group textarea,
+.form-group select {
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  padding: 0.65rem 0.9rem;
-  border: 1.5px solid var(--sand);
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--white);
   color: var(--text);
@@ -184,9 +192,24 @@ main {
 }
 
 .form-group input:focus,
-.form-group textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(180,88,47,0.12);
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(21,19,15,0.08);
+}
+
+/* One look for every dropdown on the site. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: var(--ink);
+  background-color: var(--white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2315130F' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
 }
 
 .form-group textarea {
@@ -287,7 +310,7 @@ main {
 }
 
 /* ── Category pills (shared) ── */
-.pill { width: fit-content; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.pill { width: fit-content; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: capitalize; padding: 4px 11px; border-radius: 999px; }
 .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .pill-popular    { color: var(--popular);    background: var(--popular-soft); }
 .pill-underrated { color: var(--underrated); background: var(--underrated-soft); }
@@ -296,4 +319,16 @@ main {
 ::selection { background: var(--popular-soft); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-body { font-feature-settings: "cv11", "ss01"; }
+/* Inset panels: a rounded block set a little in from the window edges. */
+.panel-night {
+  background: var(--night);
+  color: #F3F1EC;
+  border-radius: var(--radius-lg);
+  margin: 0 var(--frame);
+}
+.panel-night h2, .panel-night h3 { color: #FFFFFF; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}

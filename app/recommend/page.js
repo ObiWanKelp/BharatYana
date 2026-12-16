@@ -33,7 +33,6 @@ export default async function RecommendPage() {
   return (
     <div style={{ padding: "40px 1.25rem 80px" }}>
       <div style={{ maxWidth: 820, margin: "0 auto 20px" }}>
-        <p style={{ fontSize: 12, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--accent)" }}>Share a place</p>
         <h1 style={{ fontSize: "clamp(1.9rem, 4vw, 2.6rem)", marginTop: 4 }}>Recommend a place you&apos;ve been to</h1>
       </div>
       <RecommendWizard states={slim} viewer={publicViewer(viewer)} />

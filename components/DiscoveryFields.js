@@ -1,4 +1,5 @@
 "use client";
+import CategoryPicker from "@/components/categories/CategoryPicker";
 import styles from "./DiscoveryFields.module.css";
 
 const OPTIONS = [
@@ -18,8 +19,8 @@ const TYPES = [
   { id: "spot", label: "A single spot", hint: "Beach, cafe, temple, viewpoint, fort or shop. Others can share tips about it." },
 ];
 
-/** Category picker + optional location, shared by the recommendation forms. */
-export default function DiscoveryFields({ category, onCategory, coords, onCoords, disabled, placeType, onPlaceType }) {
+/** Category, popularity and optional location, shared by the recommendation forms. */
+export default function DiscoveryFields({ category, onCategory, coords, onCoords, disabled, placeType, onPlaceType, placeCategory, onPlaceCategory }) {
   return (
     <>
       {onPlaceType && (
@@ -43,8 +44,14 @@ export default function DiscoveryFields({ category, onCategory, coords, onCoords
           </div>
         </div>
       )}
+      {onPlaceCategory && (
+        <div className="form-group">
+          <label htmlFor="disc-place-category">What is it?</label>
+          <CategoryPicker id="disc-place-category" value={placeCategory} onChange={onPlaceCategory} disabled={disabled} required />
+        </div>
+      )}
       <div className="form-group">
-        <label>What kind of place is it?</label>
+        <label>How well known is it?</label>
         <div className={styles.options} role="radiogroup">
           {OPTIONS.map((o) => (
             <button

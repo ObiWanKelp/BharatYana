@@ -21,6 +21,7 @@ export default function AddAttractionForm({
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
   const [category, setCategory] = useState("popular");
+  const [placeCategory, setPlaceCategory] = useState("");
   const [coords, setCoords] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -30,6 +31,10 @@ export default function AddAttractionForm({
     e.preventDefault();
 
     if (!name.trim() || submitting) return;
+    if (!placeCategory) {
+      setError("Please pick a category, like cafe, beach or fort.");
+      return;
+    }
 
     const point = coords.trim() ? parseCoords(coords) : null;
     if (coords.trim() && !point) {
@@ -54,6 +59,7 @@ export default function AddAttractionForm({
             description: description.trim(),
             image: image.trim() || undefined,
             category,
+            placeCategory,
             ...(point && { lat: point.lat, lng: point.lng }),
           }),
         },
@@ -69,6 +75,7 @@ export default function AddAttractionForm({
         setDescription("");
         setImage("");
         setCategory("popular");
+        setPlaceCategory("");
         setCoords("");
         router.refresh();
       }
@@ -167,6 +174,8 @@ export default function AddAttractionForm({
       </div>
 
       <DiscoveryFields
+        placeCategory={placeCategory}
+        onPlaceCategory={setPlaceCategory}
         category={category}
         onCategory={setCategory}
         coords={coords}

@@ -66,7 +66,7 @@ export async function POST(req) {
   if (!discovery.ok) {
     return Response.json({ message: discovery.message }, { status: 400 });
   }
-  const { category, location, placeType } = discovery.value;
+  const { category, placeCategory, location, placeType } = discovery.value;
 
   const updated = await Place.findOneAndUpdate(
     { slug: stateSlug, status: "approved" },
@@ -79,6 +79,7 @@ export async function POST(req) {
           createdBy: user.id,
           status: "pending",
           ...(category && { category }),
+          ...(placeCategory && { placeCategory }),
           ...(placeType && { placeType }),
           ...(location && { location, approxLocation: makeApproxLocation(location) }),
         },

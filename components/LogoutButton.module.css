@@ -1,14 +1,6 @@
 .btn {
-  background: transparent;
-  border: 1px solid var(--line);
-  color: var(--text-muted);
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-  white-space: nowrap;
+  border: 1px solid var(--line) !important;
+  color: var(--ink);
 }
-.btn:hover { background: var(--surface); border-color: var(--sand-dark); color: var(--ink); }
+.btn:hover { background: var(--surface); border-color: var(--sand-dark) !important; }

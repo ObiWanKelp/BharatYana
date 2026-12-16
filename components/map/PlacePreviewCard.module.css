@@ -45,3 +45,19 @@
 .meta { display: flex; gap: 12px; margin-top: 10px; font-size: 12.5px; color: var(--ink); }
 .cta { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 500; color: var(--accent); }
 .lockArt { height: 90px; display: grid; place-items: center; color: var(--rare); background: var(--rare-soft); }
+
+/* Phones: a compact card docked along the bottom of the map, so the map
+   stays visible above it. */
+@media (max-width: 640px) {
+  .docked {
+    display: flex; left: 12px !important; right: 12px; bottom: 12px; width: auto; margin-left: 0;
+  }
+  .docked .media { flex: none; width: 104px; aspect-ratio: auto; }
+  .docked .placeholder { font-size: 36px; }
+  .docked .body { padding: 10px 40px 12px 12px; min-width: 0; }
+  .docked .name { font-size: 16px; margin: 6px 0 0; }
+  .docked .desc { -webkit-line-clamp: 2; margin-top: 4px; font-size: 13px; }
+  .docked .meta { margin-top: 6px; }
+  .docked .cta { margin-top: 6px; }
+  .docked .lockArt { flex: none; width: 84px; height: auto; }
+}

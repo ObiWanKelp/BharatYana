@@ -1,4 +1,9 @@
 // app/places/[slug]/[subId]/[attractionId]/page.js
+import ManagePlace from "@/components/manage/ManagePlace";
+import ShareButton from "@/components/manage/ShareButton";
+import { editInitial } from "@/lib/places/editInitial";
+import CategoryTag from "@/components/categories/CategoryTag";
+import { isPlaceCategory } from "@/lib/places/placeCategories";
 import { BRAND, titled } from "@/lib/brand";
 import "@/models/User";
 import { notFound } from "next/navigation";
@@ -74,6 +79,7 @@ export default async function AttractionPage({ params }) {
   }
 
   const user = viewer.user;
+  const isOwner = !!(user && attractionRaw.createdBy && String(attractionRaw.createdBy) === String(user.id));
   const isLoggedIn = !!user;
 
   const here = locationOf(place, subRaw, attractionRaw);
@@ -129,9 +135,27 @@ export default async function AttractionPage({ params }) {
             ]}
           />
           <h1 className={styles.heroTitle}>{attraction.name}</h1>
+          {isPlaceCategory(attractionRaw.placeCategory) && (
+            <p className={styles.heroTag}>
+              <CategoryTag id={attractionRaw.placeCategory} />
+            </p>
+          )}
           {attraction.description && (
             <p className={styles.heroDesc}>{attraction.description}</p>
           )}
+          <div className={styles.heroTools}>
+            <ShareButton title={`${attraction.name}, ${subRaw.name}`} text={`${attraction.name} in ${subRaw.name} on ${BRAND.name}`} />
+            {(isOwner || viewer.isAdmin) && (
+              <ManagePlace
+                endpoint={`/api/places/${slug}/subplaces/${subId}/attractions/${attraction._id}`}
+                initial={editInitial(attractionRaw)}
+                isAdmin={viewer.isAdmin}
+                isOwner={isOwner}
+                isAttraction
+                parentHref={`/places/${slug}/${subId}`}
+              />
+            )}
+          </div>
         </div>
       </section>
 
@@ -145,6 +169,7 @@ export default async function AttractionPage({ params }) {
               name={attraction.name}
               isLoggedIn={isLoggedIn}
               uploadEndpoint={`/api/places/${slug}/subplaces/${subId}/attractions/${attraction._id}/photos`}
+              owner={user ? { userId: String(user.id), isAdmin: viewer.isAdmin } : null}
             />
           </section>
 
@@ -229,6 +254,7 @@ export default async function AttractionPage({ params }) {
 
           <div className={styles.commentsSection}>
             <CommentsSection
+              isAdmin={viewer.isAdmin}
               slug={slug}
               subId={subRaw._id.toString()}
               attractionId={attraction._id}

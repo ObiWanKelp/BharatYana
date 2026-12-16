@@ -1,12 +1,15 @@
+/* The hero is a white panel set in from the window edges, so the map's
+   colours sit on clean white rather than the page tone. */
 .hero {
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 36px 1.25rem 24px;
+  margin: 0 var(--frame);
+  padding: 40px max(1.25rem, calc((100% - var(--max-w)) / 2 + 1.25rem)) 28px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
   display: grid;
   grid-template-columns: minmax(300px, 0.85fr) 1.15fr;
-  gap: 32px;
+  gap: 40px;
   align-items: center;
-  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100vh - var(--nav-h) - var(--frame));
   transition: filter 400ms var(--ease-out), transform 400ms var(--ease-out);
 }
 .behind { filter: saturate(0.85); transform: scale(0.985); }
@@ -14,37 +17,60 @@
 .intro { animation: up 700ms var(--ease-out) both; }
 @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-.eyebrow { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
 .title {
-  font-size: clamp(2.4rem, 5vw, 4.1rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.04em;
-  margin-top: 14px;
+  font-size: clamp(2.9rem, 6.4vw, 5.6rem);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
 }
-.title em { font-style: normal; color: var(--accent); }
-.lede { margin-top: 18px; font-size: 1.05rem; color: var(--text-muted); max-width: 460px; }
-.filters { margin-top: 28px; }
-.numbers { display: flex; gap: 32px; margin-top: 34px; }
-.numbers dt { font: 600 34px var(--font-display); color: var(--ink); line-height: 1; }
-.numbers dd { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-.unlock { margin-top: 24px; font-size: 13.5px; color: var(--text-muted); display: flex; gap: 10px; align-items: center; }
+.title { column-gap: 0; }
+.lede { margin-top: 22px; font-size: 1.125rem; line-height: 1.55; color: var(--text-muted); max-width: 30em; }
+.filters { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.numbers { display: flex; gap: 0; margin-top: 40px; border-top: 1px solid var(--line); }
+.numbers > div { padding: 16px 28px 0 0; margin-right: 28px; border-right: 1px solid var(--line); }
+.numbers > div:last-child { border-right: 0; margin-right: 0; }
+.numbers dt { font: 300 44px/1 var(--font-display); letter-spacing: -0.04em; color: var(--ink); }
+.numbers dd { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+.unlock { margin-top: 24px; font-size: 14px; color: var(--text-muted); display: flex; gap: 10px; align-items: center; }
 
 .mapCol { position: relative; }
-.credit { text-align: center; font-size: 11px; color: var(--sand-dark); margin-top: 6px; }
+.credit { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
 
+/* Places carousel: a dark panel, so the photographs carry the colour. */
 .carousel {
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 24px 1.25rem 72px;
+  margin: var(--frame) var(--frame) 0;
+  padding: 64px max(1.25rem, calc((100% - var(--max-w)) / 2 + 1.25rem)) 56px;
+  background: var(--night);
+  color: #F3F1EC;
+  border-radius: var(--radius-lg);
   transition: filter 400ms var(--ease-out);
 }
-.carouselHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
-.carouselHead h2 { font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.2rem); }
-.carouselHead p { color: var(--text-muted); font-size: 14px; }
+.carouselHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; flex-wrap: wrap; }
+.carouselHead h2 { color: #fff; font-weight: 300; font-size: clamp(2rem, 4.2vw, 3.4rem); max-width: 14em; }
+.carouselHead p { color: rgba(243, 241, 236, 0.66); font-size: 15px; max-width: 26em; }
 
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 28px; }
-  .numbers { gap: 22px; }
-  .numbers dt { font-size: 28px; }
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 32px; gap: 24px; border-radius: var(--radius-md); }
+  .numbers > div { padding-right: 18px; margin-right: 18px; }
+  .numbers dt { font-size: 34px; }
+  .carousel { padding-top: 44px; padding-bottom: 40px; border-radius: var(--radius-md); }
 }
+
+/* d3 India map and the street-level map share one box, so the handover
+   reads as a single zoom. */
+.stage { position: relative; width: 100%; max-width: 760px; margin: 0 auto; }
+.d3Layer { transition: transform 620ms var(--ease-out), opacity 420ms var(--ease-out); will-change: transform, opacity; }
+.d3Out { transform: scale(2.2); opacity: 0; pointer-events: none; }
+.deepLayer { position: absolute; inset: 0; opacity: 0; transition: opacity 420ms var(--ease-out); pointer-events: none; }
+.deepIn { opacity: 1; pointer-events: auto; }
+.opening {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4;
+  padding: 8px 16px; border-radius: 999px; background: rgba(255, 253, 249, 0.92);
+  border: 1px solid var(--line); font-size: 13px; color: var(--text-muted); box-shadow: var(--shadow-card);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .d3Layer, .deepLayer { transition-duration: 1ms; }
+}
+/* While zoomed in, the enlarged d3 layer must not widen the page. */
+.stageDeep { overflow: hidden; border-radius: var(--radius-lg); }

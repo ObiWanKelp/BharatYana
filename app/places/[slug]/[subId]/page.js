@@ -1,4 +1,9 @@
 // app/places/[slug]/[subId]/page.js
+import ManagePlace from "@/components/manage/ManagePlace";
+import ShareButton from "@/components/manage/ShareButton";
+import { editInitial } from "@/lib/places/editInitial";
+import CategoryTag from "@/components/categories/CategoryTag";
+import { isPlaceCategory } from "@/lib/places/placeCategories";
 import { BRAND, titled } from "@/lib/brand";
 import "@/models/User";
 import { notFound } from "next/navigation";
@@ -23,6 +28,7 @@ import { serializeComment } from "@/lib/places/comments";
 import Icon from "@/components/Icon";
 
 export const revalidate = 0;
+
 
 export async function generateMetadata({ params }) {
   await connectDB();
@@ -67,6 +73,7 @@ export default async function SubplacePage({ params }) {
 
   const user = viewer.user;
   const isLoggedIn = !!user;
+  const isOwner = !!(user && raw.createdBy && String(raw.createdBy) === String(user.id));
 
   const here = locationOf(place, raw);
   const nearby = here
@@ -104,6 +111,7 @@ export default async function SubplacePage({ params }) {
       name: a.name,
       image: a.image || null,
       description: a.description || null,
+      placeCategory: isPlaceCategory(a.placeCategory) ? a.placeCategory : null,
       avgRating: a.avgRating || 0,
       totalRatings: a.totalRatings || 0,
     }));
@@ -136,9 +144,26 @@ export default async function SubplacePage({ params }) {
             trail={[{ label: place.name, href: `/places/${slug}` }, { label: sub.name }]}
           />
           <h1 className={styles.heroTitle}>{sub.name}</h1>
+          {isPlaceCategory(raw.placeCategory) && (
+            <p className={styles.heroTag}>
+              <CategoryTag id={raw.placeCategory} />
+            </p>
+          )}
           {sub.description && (
             <p className={styles.heroDesc}>{sub.description}</p>
           )}
+          <div className={styles.heroTools}>
+            <ShareButton title={`${sub.name}, ${place.name}`} text={`${sub.name} in ${place.name} on ${BRAND.name}`} />
+            {(isOwner || viewer.isAdmin) && (
+              <ManagePlace
+                endpoint={`/api/places/${slug}/subplaces/${sub._id}`}
+                initial={editInitial(raw)}
+                isAdmin={viewer.isAdmin}
+                isOwner={isOwner}
+                parentHref={`/places/${slug}`}
+              />
+            )}
+          </div>
         </div>
       </section>
 
@@ -152,6 +177,7 @@ export default async function SubplacePage({ params }) {
               name={sub.name}
               isLoggedIn={isLoggedIn}
               uploadEndpoint={`/api/places/${slug}/subplaces/${sub._id}/photos`}
+              owner={user ? { userId: String(user.id), isAdmin: viewer.isAdmin } : null}
             />
           </section>
 
@@ -267,6 +293,7 @@ export default async function SubplacePage({ params }) {
               isLoggedIn={isLoggedIn}
               currentUserId={user?.id || null}
               currentUserName={user?.name || null}
+              isAdmin={viewer.isAdmin}
             />
           </div>
         </div>

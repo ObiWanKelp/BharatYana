@@ -14,6 +14,8 @@
 // Outputs:
 //   public/maps/india-states.json      all states/UTs, low-poly simplified
 //   public/maps/states/<slug>.json     one state: outline + districts
+//   public/maps/india-boundaries.json  states in more detail, drawn over the
+//                                      street-level MapLibre map
 import fs from "node:fs";
 import path from "node:path";
 import mapshaper from "mapshaper";
@@ -63,6 +65,45 @@ for (const name of names) {
     input,
   );
   fs.writeFileSync(path.join(statesDir, `${slug}.json`), json);
+}
+
+// 3. Street-level overlay (MapLibre). Built from DataMeet's full-detail
+// state boundaries (States/Admin2.shp in github.com/datameet/maps, MIT),
+// which include every island of Lakshadweep and Andaman & Nicobar.
+//
+//   git clone --depth 1 https://github.com/datameet/maps /tmp/datameet-maps
+//   DATAMEET_MAPS=/tmp/datameet-maps node scripts/build-maps.mjs
+//
+// Two files: a light one for country/state zoom, and a detailed one that the
+// map loads only once someone zooms in past state level. Douglas-Peucker
+// (dp) keeps every small island; the default method collapses some.
+const datameet = process.env.DATAMEET_MAPS;
+if (datameet) {
+  const shp = path.join(datameet, "States/Admin2.shp");
+  // DataMeet names -> our map slugs (from the files above).
+  const fix = `-each "slug=ST_NM.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''), ` +
+    `slug=slug==='andaman-and-nicobar'?'andaman-and-nicobar-islands':slug, name=ST_NM.replace(/&/g,'and')" -filter-fields name,slug`;
+  const shpInput = {};
+  for (const ext of ["shp", "shx", "dbf", "prj"]) {
+    shpInput[`Admin2.${ext}`] = fs.readFileSync(shp.replace(/shp$/, ext));
+  }
+  for (const [file, interval] of [
+    ["india-boundaries.json", 500],
+    ["india-boundaries-detail.json", 10],
+  ]) {
+    const json = await run(
+      `-i Admin2.shp -rename-layers states ${fix} -simplify dp interval=${interval} keep-shapes ` +
+        `-o format=topojson quantization=1e6 out.json`,
+      shpInput,
+    );
+    const slugs = JSON.parse(json).objects.states.geometries.map((g) => g.properties.slug);
+    const missing = names.map(slugify).filter((s) => !slugs.includes(s));
+    if (missing.length) throw new Error(`${file}: no boundary for ${missing.join(", ")}`);
+    fs.writeFileSync(path.join(outDir, file), json);
+    console.log(`${file} ${(json.length / 1024).toFixed(0)} KB`);
+  }
+} else {
+  console.log("DATAMEET_MAPS not set: kept the existing india-boundaries*.json");
 }
 
 const sizes = fs

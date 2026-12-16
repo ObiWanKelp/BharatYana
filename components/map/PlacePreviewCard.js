@@ -1,4 +1,5 @@
 "use client";
+import CategoryTag from "@/components/categories/CategoryTag";
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./PlacePreviewCard.module.css";
@@ -14,29 +15,39 @@ export default function PlacePreviewCard({ item, viewer, anchor, onOpen, onClose
   const ref = useRef(null);
   const [pos, setPos] = useState(null);
 
+  // anchor: { x, y, t, svg } for the d3 maps, or { px: { x, y } } in pixels
+  // relative to the card's container for MapLibre maps.
   useLayoutEffect(() => {
-    if (!anchor?.svg || !ref.current) {
+    if ((!anchor?.svg && !anchor?.px) || !ref.current) {
       setPos(null);
       return;
     }
-    const svg = anchor.svg;
     const container = ref.current.offsetParent;
     if (!container) return;
-    const [vx, vy] = anchor.t.apply([anchor.x, anchor.y]);
-    const pt = svg.createSVGPoint();
-    pt.x = vx;
-    pt.y = vy;
-    const screen = pt.matrixTransform(svg.getScreenCTM());
     const box = container.getBoundingClientRect();
+    let sx, sy;
+    if (anchor.px) {
+      sx = anchor.px.x;
+      sy = anchor.px.y;
+    } else {
+      const svg = anchor.svg;
+      const [vx, vy] = anchor.t.apply([anchor.x, anchor.y]);
+      const pt = svg.createSVGPoint();
+      pt.x = vx;
+      pt.y = vy;
+      const screen = pt.matrixTransform(svg.getScreenCTM());
+      sx = screen.x - box.left;
+      sy = screen.y - box.top;
+    }
     const cw = ref.current.offsetWidth;
     const ch = ref.current.offsetHeight;
-    let left = screen.x - box.left + 18;
-    let top = screen.y - box.top - ch / 2;
-    if (left + cw > box.width - 12) left = screen.x - box.left - cw - 18;
+    let left = sx + 18;
+    let top = sy - ch / 2;
+    if (left + cw > box.width - 12) left = sx - cw - 18;
     top = Math.max(12, Math.min(top, box.height - ch - 12));
     left = Math.max(12, left);
     setPos({ left, top });
-  }, [anchor?.x, anchor?.y, anchor?.t, anchor?.svg, item.id]);
+  }, [anchor?.x, anchor?.y, anchor?.t, anchor?.svg, anchor?.px?.x, anchor?.px?.y, item.id]);
 
   const style = pos ? { left: pos.left, top: pos.top } : undefined;
 
@@ -99,10 +110,14 @@ export default function PlacePreviewCard({ item, viewer, anchor, onOpen, onClose
       </div>
       <div className={styles.body}>
         <span className={`pill pill-${item.category}`}>{LABEL[item.category]}</span>
+        <CategoryTag id={item.placeCategory} size="sm" />
         <h3 className={styles.name}>{item.name}</h3>
         <p className={styles.where}>
           {item.kind === "city" ? item.stateName : `${item.cityName}, ${item.stateName}`}
-          {item.placeType === "spot" && item.tipPins?.length > 0 && ` · ${item.tipPins.length} pinned tip${item.tipPins.length > 1 ? "s" : ""}`}
+          {(() => {
+            const tips = item.tipPins?.length ?? item.tipCount ?? 0;
+            return item.placeType === "spot" && tips > 0 ? ` · ${tips} pinned tip${tips > 1 ? "s" : ""}` : null;
+          })()}
         </p>
         {item.description && <p className={styles.desc}>{item.description}</p>}
         <div className={styles.meta}>

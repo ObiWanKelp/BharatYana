@@ -26,8 +26,8 @@
   border: 1px solid #ffcc80;
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  
+  letter-spacing: 0.01em;
   padding: 0.2rem 0.65rem;
   border-radius: 20px;
 }
@@ -87,7 +87,7 @@
   align-items: center;
   justify-content: center;
   font-size: 2rem;
-  background: linear-gradient(135deg, var(--sand) 0%, #d4b896 100%);
+  background: var(--surface-2);
 }
 
 .body {

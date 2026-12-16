@@ -32,13 +32,45 @@ function walk(node, path) {
 
 const overview = await get("/api/map");
 walk(overview, "/api/map");
-walk(await get("/api/map/points"), "/api/map/points");
+const all = await get("/api/map/points");
+walk(all, "/api/map/points");
+let endpoints = 2;
 for (const slug of Object.keys(overview.states || {})) {
   walk(await get(`/api/map/${slug}`), `/api/map/${slug}`);
+  endpoints++;
+}
+
+// Viewport loading (?bbox=) must pick places by the point the visitor may
+// see (the blurred area for locked ones), never by the real spot: every
+// item returned must have its visible point inside the box, and each locked
+// place must turn up in a small box around its blurred area.
+const visible = (it) => (it.locked ? it.approx : it.location);
+const inBox = ([w, s, e, n], p) => p && p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e;
+const boxes = [
+  [68, 6, 83, 22],
+  [83, 6, 98, 22],
+  [68, 22, 83, 37],
+  [83, 22, 98, 37],
+];
+for (const it of all.items.filter((i) => i.locked)) {
+  const { lat, lng } = it.approx;
+  boxes.push([lng - 0.01, lat - 0.01, lng + 0.01, lat + 0.01]);
+}
+for (const box of boxes) {
+  const path = `/api/map/points?bbox=${box.join(",")}`;
+  const res = await get(path);
+  walk(res, path);
+  endpoints++;
+  for (const it of res.items) {
+    if (!inBox(box, visible(it))) problems.push(`${path}: ${it.id} returned although its visible point is outside the box`);
+  }
+  const want = all.items.filter((it) => inBox(box, visible(it))).map((it) => it.id).sort();
+  const got = res.items.map((it) => it.id).sort();
+  if (want.join() !== got.join()) problems.push(`${path}: returned ${got.length} item(s), expected ${want.length}`);
 }
 
 if (problems.length) {
   console.error(`✗ ${problems.length} problem(s):\n` + problems.join("\n"));
   process.exit(1);
 }
-console.log(`✓ ${locked} locked rare item(s) checked across ${Object.keys(overview.states || {}).length + 2} endpoints; none expose more than state and blurred area.`);
+console.log(`✓ ${locked} locked rare item(s) checked across ${endpoints} requests; none expose more than state and blurred area.`);

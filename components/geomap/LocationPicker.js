@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { geoContains } from "d3-geo";
 import BrandMap from "./BrandMap";
-import { stateBounds, loadBoundaries } from "./overlay";
+import { stateBounds, loadBoundaries, setFocusState, showStateDistricts } from "./overlay";
 import { geocode, TILE_PROVIDER } from "./tiles";
 import { PALETTE } from "./brandStyle";
 import styles from "./LocationPicker.module.css";
@@ -57,6 +57,33 @@ export default function LocationPicker({ mapSlug, stateName, pin, onPin, areas =
       setBoundaries(b);
       const bounds = b && stateBounds(b, mapSlug);
       if (bounds) map.fitBounds(bounds, { padding: 24, duration: 0 });
+
+      // Same treatment as the state explorer: the chosen state is in focus,
+      // everything outside it is washed out, and its districts are named.
+      map.addSource("focus-mask", { type: "geojson", data: EMPTY });
+      map.addLayer({
+        id: "focus-mask",
+        type: "fill",
+        source: "focus-mask",
+        paint: { "fill-color": PALETTE.landOutside, "fill-opacity": 0.78 },
+      });
+      map.addSource("focus-state", { type: "geojson", data: EMPTY });
+      map.addLayer({
+        id: "focus-state-halo",
+        type: "line",
+        source: "focus-state",
+        layout: { "line-join": "round" },
+        paint: { "line-color": PALETTE.accent, "line-opacity": 0.14, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 3, 12, 12] },
+      });
+      map.addLayer({
+        id: "focus-state",
+        type: "line",
+        source: "focus-state",
+        layout: { "line-join": "round" },
+        paint: { "line-color": PALETTE.accent, "line-opacity": 0.8, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1, 9, 2, 12, 3] },
+      });
+      setFocusState(map, mapSlug);
+      showStateDistricts(map, mapSlug).catch(() => {});
 
       map.addSource("areas", { type: "geojson", data: EMPTY });
       map.addLayer({

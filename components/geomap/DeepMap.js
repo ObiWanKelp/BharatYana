@@ -7,20 +7,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { geoContains } from "d3-geo";
 import PlacesMap from "./PlacesMap";
 import { stateBounds, showStateDistricts, currentBoundaries } from "./overlay";
+import { setViewer, loadView, snapshot, hasAny } from "./pointsStore";
 import styles from "./DeepMap.module.css";
-
-let pointsPromise = null;
-function loadPoints() {
-  if (!pointsPromise) {
-    pointsPromise = fetch("/api/map/points", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("points"))))
-      .catch((e) => {
-        pointsPromise = null;
-        throw e;
-      });
-  }
-  return pointsPromise;
-}
 
 /**
  * props:
@@ -33,20 +21,30 @@ function loadPoints() {
  *  onExplore(slug)     open the state explorer
  */
 export default function DeepMap({ start, target, states, filter, viewer, onShown, onExit, onExplore }) {
-  const [data, setData] = useState(null);
+  setViewer(viewer);
+  const [data, setData] = useState(() => (hasAny() ? snapshot() : null));
   const [error, setError] = useState(false);
   const [here, setHere] = useState(target?.slug || null);
   const mapRef = useRef(null);
   const leaving = useRef(false);
-
+  const live = useRef(true);
   useEffect(() => {
-    let live = true;
-    loadPoints()
-      .then((d) => live && setData(d))
-      .catch(() => live && setError(true));
+    live.current = true;
     return () => {
-      live = false;
+      live.current = false;
     };
+  }, []);
+
+  // Load the places in `view` ([w,s,e,n] or null for everything) and redraw.
+  const load = useCallback((view) => {
+    loadView(view)
+      .then((changed) => {
+        if (!live.current) return;
+        setError(false);
+        if (changed) setData(snapshot());
+      })
+      .catch(() => live.current && !hasAny() && setError(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const exit = useCallback(() => {
@@ -63,11 +61,17 @@ export default function DeepMap({ start, target, states, filter, viewer, onShown
       mapRef.current = map;
       // Once the first tiles are drawn at the d3 view, crossfade and fly in.
       let went = false;
+      const bounds = target?.slug && boundaries ? stateBounds(boundaries, target.slug) : null;
+      // Start with the places where we're flying to, then follow the view.
+      if (bounds) load([bounds[0][0], bounds[0][1], bounds[1][0], bounds[1][1]]);
+      else if (target?.lngLat) {
+        const [x, y] = target.lngLat;
+        load([x - 2, y - 2, x + 2, y + 2]);
+      } else load(null);
       const go = () => {
         if (went) return;
         went = true;
         onShown?.();
-        const bounds = target?.slug && boundaries ? stateBounds(boundaries, target.slug) : null;
         if (bounds) {
           map.fitBounds(bounds, { padding: 36, duration: 1000, essential: true });
         } else if (target?.lngLat) {
@@ -97,6 +101,11 @@ export default function DeepMap({ start, target, states, filter, viewer, onShown
         showStateDistricts(map, target.slug).catch(() => {});
       }
       map.on("moveend", whereAmI);
+      map.on("moveend", () => {
+        if (leaving.current || !went) return;
+        const b = map.getBounds();
+        load([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
+      });
 
       // Zooming out past country level goes back to the d3 map.
       map.on("zoomend", (e) => {

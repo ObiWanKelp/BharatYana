@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { geoContains } from "d3-geo";
 import PlacesMap from "./PlacesMap";
-import { stateBounds } from "./overlay";
+import { stateBounds, showStateDistricts } from "./overlay";
 import styles from "./DeepMap.module.css";
 
 let pointsPromise = null;
@@ -82,8 +82,19 @@ export default function DeepMap({ start, target, states, filter, viewer, onShown
         if (!boundaries) return;
         const c = map.getCenter();
         const f = boundaries.states.features.find((s) => geoContains(s, [c.lng, c.lat]));
-        setHere(f ? f.properties.slug : null);
+        const slug = f ? f.properties.slug : null;
+        setHere(slug);
+        // District lines and names for the state in the middle of the view.
+        if (slug !== shownState) {
+          shownState = slug;
+          showStateDistricts(map, slug).catch(() => {});
+        }
       };
+      let shownState;
+      if (target?.slug) {
+        shownState = target.slug;
+        showStateDistricts(map, target.slug).catch(() => {});
+      }
       map.on("moveend", whereAmI);
 
       // Zooming out past country level goes back to the d3 map.

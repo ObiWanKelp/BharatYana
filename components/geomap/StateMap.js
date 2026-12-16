@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { geoBounds } from "d3-geo";
 import PlacesMap from "./PlacesMap";
 import { PALETTE } from "./brandStyle";
+import { setDistricts } from "./overlay";
 
 const EMPTY = { type: "FeatureCollection", features: [] };
 
@@ -46,7 +47,7 @@ export default function StateMap({ geo, items, filter, viewer, rareRadiusKm, act
     (map) => {
       local.current = map;
       if (mapRef) mapRef.current = map;
-      map.getSource("goi-districts")?.setData(geo.districts);
+      setDistricts(map, geo.districts);
 
       // The explored state's outline, a touch stronger than the others.
       map.addSource("focus-state", { type: "geojson", data: { type: "Feature", properties: {}, geometry: geo.outline } });
@@ -58,7 +59,7 @@ export default function StateMap({ geo, items, filter, viewer, rareRadiusKm, act
           layout: { "line-join": "round" },
           paint: { "line-color": PALETTE.accent, "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.6, 12, 3] },
         },
-        "label-water",
+        "goi-district-labels",
       );
 
       // Pinned tips: small diamonds, only once you're zoomed in.

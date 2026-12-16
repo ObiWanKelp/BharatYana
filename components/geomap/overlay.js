@@ -5,8 +5,11 @@
 // boundary layers are never added to the style (see brandStyle.js), so these
 // are the only borders anyone sees. Land outside India is softly washed out.
 import { feature, merge } from "topojson-client";
-import { loadTopo } from "@/components/map/geo";
+import polylabel from "polylabel";
+import { loadTopo, stateFromTopo } from "@/components/map/geo";
+import { STATE_CITIES } from "@/lib/places/cities";
 import { PALETTE } from "./brandStyle";
+import { TILE_PROVIDER } from "./tiles";
 
 const EMPTY = { type: "FeatureCollection", features: [] };
 export const BOUNDARY_URL = "/maps/india-boundaries.json";
@@ -15,9 +18,117 @@ export const overlaySources = {
   "goi-mask": { type: "geojson", data: EMPTY },
   "goi-states": { type: "geojson", data: EMPTY },
   "goi-outline": { type: "geojson", data: EMPTY },
-  // District lines of the state being explored (optional).
+  // District lines and names of the state in view.
   "goi-districts": { type: "geojson", data: EMPTY },
+  "goi-district-labels": { type: "geojson", data: EMPTY },
+  // Major cities from lib/places/cities.js. Only drawn when there are no
+  // vector tiles (which carry OpenStreetMap's own city names).
+  "ref-cities": { type: "geojson", data: EMPTY },
 };
+
+// Labels that sit with the base map's labels (inserted after them).
+export const overlayLabelLayers = [
+  {
+    id: "goi-district-labels",
+    type: "symbol",
+    source: "goi-district-labels",
+    minzoom: 5.2,
+    maxzoom: 11.5,
+    layout: {
+      "text-field": ["get", "name"],
+      "text-font": ["Inter Medium"],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 5.2, 9.5, 9, 12],
+      "text-transform": "uppercase",
+      "text-letter-spacing": 0.12,
+      "text-max-width": 8,
+      "text-padding": 6,
+    },
+    paint: {
+      "text-color": PALETTE.muted,
+      "text-opacity": ["interpolate", ["linear"], ["zoom"], 5.2, 0, 5.8, 0.75, 11, 0.75, 11.5, 0],
+      "text-halo-color": PALETTE.halo,
+      "text-halo-width": 1.4,
+    },
+  },
+  ...(TILE_PROVIDER.hasKey
+    ? []
+    : [
+        {
+          id: "ref-cities-dot",
+          type: "circle",
+          source: "ref-cities",
+          minzoom: 4.5,
+          paint: {
+            "circle-radius": ["case", ["get", "capital"], 3.6, 2.6],
+            "circle-color": PALETTE.inkSoft,
+            "circle-stroke-color": PALETTE.halo,
+            "circle-stroke-width": 1.2,
+          },
+        },
+        {
+          id: "ref-cities",
+          type: "symbol",
+          source: "ref-cities",
+          minzoom: 4.5,
+          layout: {
+            "text-field": ["get", "name"],
+            "text-font": ["Inter SemiBold"],
+            "text-size": ["case", ["get", "capital"], 13.5, 12],
+            "text-anchor": "left",
+            "text-offset": [0.6, 0],
+            "text-optional": true,
+          },
+          paint: { "text-color": PALETTE.ink, "text-halo-color": PALETTE.halo, "text-halo-width": 1.6 },
+        },
+      ]),
+];
+
+const REF_CITIES = {
+  type: "FeatureCollection",
+  features: Object.values(STATE_CITIES)
+    .flat()
+    .map((c) => ({
+      type: "Feature",
+      properties: { name: c.name, capital: Boolean(c.capital) },
+      geometry: { type: "Point", coordinates: [c.lng, c.lat] },
+    })),
+};
+
+/** One label point per district: the most interior point of its largest part. */
+function districtLabelPoints(districts) {
+  const features = [];
+  for (const f of districts.features) {
+    const g = f.geometry;
+    if (!g || !f.properties?.name) continue;
+    const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    let best = null;
+    for (const poly of polys) {
+      const p = polylabel(poly, 0.005);
+      if (!best || p.distance > best.distance) best = p;
+    }
+    if (best) {
+      features.push({
+        type: "Feature",
+        properties: { name: f.properties.name },
+        geometry: { type: "Point", coordinates: [best[0], best[1]] },
+      });
+    }
+  }
+  return { type: "FeatureCollection", features };
+}
+
+/** Draw one state's district lines and names (pass the topojson-derived FC). */
+export function setDistricts(map, districts) {
+  map.getSource("goi-districts")?.setData(districts || EMPTY);
+  map.getSource("goi-district-labels")?.setData(districts ? districtLabelPoints(districts) : EMPTY);
+}
+
+/** Load and draw the districts of a state by map slug. */
+export async function showStateDistricts(map, slug) {
+  if (!slug) return setDistricts(map, null);
+  const geo = stateFromTopo(await loadTopo(`/maps/states/${slug}.json`));
+  setDistricts(map, geo.districts);
+}
 
 export const overlayLayers = [
   {
@@ -124,6 +235,7 @@ export async function applyBoundaries(map) {
   map.getSource("goi-states").setData(b.states);
   map.getSource("goi-outline").setData(b.outline);
   map.getSource("goi-mask").setData(b.mask);
+  map.getSource("ref-cities")?.setData(REF_CITIES);
   return b;
 }
 

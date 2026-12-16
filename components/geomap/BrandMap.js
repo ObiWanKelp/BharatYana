@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { buildBrandStyle } from "./brandStyle";
-import { overlayLayers, overlaySources, applyBoundaries } from "./overlay";
+import { overlayLayers, overlayLabelLayers, overlaySources, applyBoundaries } from "./overlay";
 import { TILE_PROVIDER } from "./tiles";
 import styles from "./BrandMap.module.css";
 
@@ -39,6 +39,7 @@ export default function BrandMap({ view, cooperative = false, onReady, className
     const style = buildBrandStyle({
       origin: window.location.origin,
       overlay: overlayLayers,
+      overlayLabels: overlayLabelLayers,
       overlaySources,
     });
     if (!TILE_PROVIDER.hasKey) {

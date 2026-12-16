@@ -351,7 +351,7 @@ function labelLayers(P) {
  * The full style object. `overlay` layers (GoI boundaries) are inserted
  * between the base map and the labels.
  */
-export function buildBrandStyle({ origin, overlay = [], overlaySources = {} }) {
+export function buildBrandStyle({ origin, overlay = [], overlayLabels = [], overlaySources = {} }) {
   const P = PALETTE;
   return {
     version: 8,
@@ -363,6 +363,6 @@ export function buildBrandStyle({ origin, overlay = [], overlaySources = {} }) {
       base: { ...TILE_PROVIDER.source, attribution: TILE_PROVIDER.attribution },
       ...overlaySources,
     },
-    layers: [...baseLayers(P), ...overlay, ...labelLayers(P)],
+    layers: [...baseLayers(P), ...overlay, ...overlayLabels, ...labelLayers(P)],
   };
 }

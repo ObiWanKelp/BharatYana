@@ -1,16 +1,18 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { CldUploadWidget } from "next-cloudinary";
 import IndiaMap from "@/components/map/IndiaMap";
-import { loadTopo, stateFromTopo, fitProjection, geoPath, districtLabels, districtFits } from "@/components/map/geo";
 import Icon from "@/components/Icon";
-import { geoContains } from "d3-geo";
 import { parseCoords } from "@/components/DiscoveryFields";
 import styles from "./RecommendWizard.module.css";
 
-const W = 640;
-const H = 520;
+// Street-level picker with search; maplibre-gl loads only on this step.
+const LocationPicker = dynamic(() => import("@/components/geomap/LocationPicker"), {
+  ssr: false,
+  loading: () => <div className={styles.pickerLoading}>Loading map…</div>,
+});
 
 const CATS = [
   { id: "popular", label: "Popular", hint: "Well known, worth it anyway" },
@@ -145,9 +147,19 @@ export default function RecommendWizard({ states, viewer }) {
         <div className={styles.stage}>
           <h2 className={styles.h2}>Drop a pin in {state.name}</h2>
           <p className={styles.muted}>
-            Click roughly where it is. For rare places, only a rough area is ever shown to others.
+            Search for it, then drag the pin to the exact spot. For rare places, only a rough area is ever shown to
+            others.
           </p>
-          <PinMap mapSlug={mapSlug} pin={pin} onPin={setPin} areas={areas} />
+          <LocationPicker
+            key={mapSlug}
+            mapSlug={mapSlug}
+            stateName={state.name}
+            pin={pin}
+            onPin={setPin}
+            areas={areas}
+            states={states}
+            onSwitchState={(slug) => states[slug] && setMapSlug(slug)}
+          />
           <CoordsInput pin={pin} onPin={setPin} />
           <div className={styles.row}>
             <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>Back</button>
@@ -322,74 +334,6 @@ function CoordsInput({ pin, onPin }) {
           {pin && text && " Pin placed."}
         </p>
       )}
-    </div>
-  );
-}
-
-/** State map where clicking drops a pin (lat/lng via projection.invert). */
-function PinMap({ mapSlug, pin, onPin, areas }) {
-  const [geo, setGeo] = useState(null);
-  const svgRef = useRef(null);
-  useEffect(() => {
-    loadTopo(`/maps/states/${mapSlug}.json`).then((t) => setGeo(stateFromTopo(t)));
-  }, [mapSlug]);
-
-  const { projection, outline, districts, labels } = useMemo(() => {
-    if (!geo) return {};
-    const p = fitProjection(geo.outline, W, H, 24);
-    const path = geoPath(p);
-    return {
-      projection: p,
-      outline: path(geo.outline),
-      districts: geo.districts.features.map((f) => path(f)),
-      labels: districtLabels(geo.districts.features, p).filter((l) => districtFits(l, 1)),
-    };
-  }, [geo]);
-
-  function click(e) {
-    if (!projection) return;
-    const pt = svgRef.current.createSVGPoint();
-    pt.x = e.clientX;
-    pt.y = e.clientY;
-    const { x, y } = pt.matrixTransform(svgRef.current.getScreenCTM().inverse());
-    const [lng, lat] = projection.invert([x, y]);
-    onPin({ lat, lng });
-  }
-
-  const pinXY = pin && projection ? projection([pin.lng, pin.lat]) : null;
-  const outside = pin && geo && !geoContains(geo.outline, [pin.lng, pin.lat]);
-
-  return (
-    <div className={styles.pinMap}>
-      {!geo && <div className={styles.loading}>Loading map…</div>}
-      {geo && (
-        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} onClick={click} className={styles.pinSvg}>
-          <path d={outline} className={styles.stateFill} />
-          {districts.map((d, i) => <path key={i} d={d} className={styles.district} />)}
-          <path d={outline} className={styles.stateLine} />
-          {labels.map((l) => (
-            <text key={l.name} x={l.x} y={l.y} className={styles.districtLabel} textAnchor="middle" dominantBaseline="central">
-              {l.name}
-            </text>
-          ))}
-          {areas.filter((a) => a.location).map((a) => {
-            const [x, y] = projection([a.location.lng, a.location.lat]);
-            return (
-              <g key={a.id} className={styles.area} transform={`translate(${x},${y})`}>
-                <circle r={3.5} />
-                <text x={7} y={4}>{a.name}</text>
-              </g>
-            );
-          })}
-          {pinXY && (
-            <g transform={`translate(${pinXY[0]},${pinXY[1]})`} className={styles.pin}>
-              <path d="M0,0 C-7,-9 -11,-14 -11,-20 A11,11 0 1 1 11,-20 C11,-14 7,-9 0,0 Z" />
-              <circle cy={-20} r={4} fill="#fff" />
-            </g>
-          )}
-        </svg>
-      )}
-      {outside && <p className={styles.outside}>That point is outside this state. Double-check the coordinates.</p>}
     </div>
   );
 }

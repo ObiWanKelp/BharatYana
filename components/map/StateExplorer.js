@@ -2,19 +2,22 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { zoom as d3zoom, zoomIdentity } from "d3-zoom";
-import { select } from "d3-selection";
-import { loadTopo, stateFromTopo, fitProjection, geoPath, kmToPixels, districtLabels, districtFits } from "./geo";
+import dynamic from "next/dynamic";
+import { loadTopo, stateFromTopo } from "./geo";
 import CategoryFilter from "./CategoryFilter";
-import PlacePreviewCard from "./PlacePreviewCard";
+import { CLUSTER_MAX_ZOOM } from "@/components/geomap/constants";
 import styles from "./StateExplorer.module.css";
 
-const W = 760;
-const H = 680;
+// Street-level MapLibre map, loaded only when a state is opened.
+const StateMap = dynamic(() => import("@/components/geomap/StateMap"), {
+  ssr: false,
+  loading: () => null,
+});
 
 /**
- * Large centred overlay for one state: boundary, districts, cities and
- * place markers. The India map stays behind it, blurred and dimmed.
+ * Large centred overlay for one state: a street-level map with districts,
+ * clustered places and rare areas, plus a side list. The India map stays
+ * behind it, blurred and dimmed.
  */
 export default function StateExplorer({ mapSlug, stateName, filter, onFilter, onClose, viewer, focus, pulse }) {
   const router = useRouter();
@@ -22,14 +25,7 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [active, setActive] = useState(null); // item id
-  const [t, setT] = useState(zoomIdentity);
-  // Keep labels and markers a constant on-screen size, whatever the zoom
-  // level or how small the SVG is drawn (phones).
-  const [fit, setFit] = useState(1);
-  const k = t.k * fit;
-  const svgRef = useRef(null);
-  const gRef = useRef(null);
-  const zoomRef = useRef(null);
+  const mapRef = useRef(null);
   const closeRef = useRef(null);
 
   // Load boundary + data in parallel.
@@ -72,106 +68,33 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
     };
   }, []);
 
-  const { projection, outlineD, districtDs, districtLbls } = useMemo(() => {
-    if (!geo) return {};
-    const p = fitProjection(geo.outline, W, H, 40);
-    const path = geoPath(p);
-    return {
-      projection: p,
-      outlineD: path(geo.outline),
-      districtDs: geo.districts.features.map((f) => ({ name: f.properties.name, d: path(f) })),
-      districtLbls: districtLabels(geo.districts.features, p),
-    };
-  }, [geo]);
-
-  useEffect(() => {
-    const el = svgRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      const r = el.getBoundingClientRect();
-      if (r.width && r.height) setFit(Math.min(1.25, Math.max(0.45, Math.min(r.width / W, r.height / H))));
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [projection]);
-
-  // Zoom & pan.
-  useEffect(() => {
-    if (!projection || !svgRef.current) return;
-    const z = d3zoom()
-      .scaleExtent([1, 8])
-      .translateExtent([
-        [-W * 0.25, -H * 0.25],
-        [W * 1.25, H * 1.25],
-      ])
-      .on("zoom", (e) => {
-        select(gRef.current).attr("transform", e.transform);
-        setT(e.transform);
-      });
-    zoomRef.current = z;
-    const svg = select(svgRef.current);
-    svg.call(z).call(z.transform, zoomIdentity);
-    return () => svg.on(".zoom", null);
-  }, [projection]);
-
   // Coming back from a place page: reopen that place's preview card.
   useEffect(() => {
     if (focus && data?.items?.some((i) => i.id === focus)) setActive(focus);
   }, [focus, data]);
-
-  const zoomBy = (f) => zoomRef.current && select(svgRef.current).transition().duration(300).call(zoomRef.current.scaleBy, f);
 
   const items = useMemo(() => {
     const all = data?.items || [];
     return filter === "all" ? all : all.filter((i) => i.category === filter);
   }, [data, filter]);
 
-  const placed = useMemo(() => {
-    if (!projection) return [];
-    return items
-      .map((it) => {
-        if (it.locked && it.approx) {
-          const ll = [it.approx.lng, it.approx.lat];
-          const [x, y] = projection(ll);
-          return { ...it, x, y, r: Math.max(18, kmToPixels(projection, ll, data.rareRadiusKm)) };
-        }
-        if (!it.locked && it.location) {
-          const [x, y] = projection([it.location.lng, it.location.lat]);
-          return { ...it, x, y };
-        }
-        return null;
-      })
-      .filter(Boolean);
-  }, [items, projection, data]);
-
-  const refCities = useMemo(() => {
-    if (!projection || !data) return [];
-    const taken = new Set(
-      (data.items || []).filter((i) => i.kind === "city" && !i.locked).map((i) => i.name.toLowerCase()),
-    );
-    return data.referenceCities
-      .filter((c) => !taken.has(c.name.toLowerCase()))
-      .map((c) => {
-        const [x, y] = projection([c.lng, c.lat]);
-        return { ...c, x, y };
+  // Picking a place in the list flies the map to it.
+  const pick = useCallback((it) => {
+    setActive(it.id);
+    const map = mapRef.current;
+    const ll = it.locked ? it.approx : it.location;
+    // Past the cluster zoom, so the place shows as its own marker.
+    // On phones the card docks along the bottom, so keep the place above it.
+    const narrow = window.matchMedia("(max-width: 640px)").matches;
+    if (map && ll) {
+      map.flyTo({
+        center: [ll.lng, ll.lat],
+        zoom: it.locked ? 9 : Math.max(map.getZoom(), CLUSTER_MAX_ZOOM + 1),
+        padding: narrow ? { top: 0, bottom: 150, left: 0, right: 0 } : undefined,
+        duration: 700,
       });
-  }, [projection, data]);
-
-  // Pinned tips appear once you zoom in, so the overview stays clean.
-  const tipPins = useMemo(() => {
-    if (!projection || t.k < 2.5) return [];
-    return items.flatMap((it) =>
-      it.locked
-        ? []
-        : (it.tipPins || []).map((p) => {
-            const [x, y] = projection([p.lng, p.lat]);
-            return { ...p, x, y, itemId: it.id, place: it.name };
-          }),
-    );
-  }, [items, projection, t.k]);
-
-  const activeItem = active && (data?.items || []).find((i) => i.id === active);
-  const activePlaced = active && placed.find((p) => p.id === active);
+    }
+  }, []);
 
   const open = useCallback(
     (item) => {
@@ -188,141 +111,27 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
       <div className={styles.backdrop} onClick={onClose} />
       <div className={styles.panel}>
         {/* ── Map side ── */}
-        <div className={styles.mapSide} onClick={(e) => e.target === e.currentTarget && setActive(null)}>
-          {!geo && !error && <div className={styles.loading}>Loading {stateName}…</div>}
+        <div className={styles.mapSide}>
+          {!(geo && data) && !error && <div className={styles.loading}>Loading {stateName}…</div>}
           {error && <div className={styles.loading}>{error}</div>}
-          {geo && (
-            <svg
-              ref={svgRef}
-              viewBox={`0 0 ${W} ${H}`}
-              className={styles.svg}
-              onClick={(e) => e.target === svgRef.current && setActive(null)}
-            >
-              <g ref={gRef}>
-                <path d={outlineD} className={styles.stateFill} />
-                {districtDs.map((d, i) => (
-                  <path key={i} d={d.d} className={styles.district}>
-                    <title>{d.name}</title>
-                  </path>
-                ))}
-                <path d={outlineD} className={styles.stateLine} />
-
-                {/* District names: shown when they fit at the current zoom */}
-                {districtLbls
-                  .filter((l) => districtFits(l, k))
-                  // Skip names that would collide with a city or place label.
-                  .filter((l) => ![...refCities, ...placed].some((c) => Math.abs(c.x - l.x) * k < 70 && Math.abs(c.y - l.y) * k < 16))
-                  .map((l) => (
-                    <text
-                      key={l.name}
-                      transform={`translate(${l.x},${l.y}) scale(${1 / k})`}
-                      className={styles.districtLabel}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                    >
-                      {l.name}
-                    </text>
-                  ))}
-
-                {/* Reference cities */}
-                {refCities.map((c) => (
-                  <g key={c.name} transform={`translate(${c.x},${c.y}) scale(${1 / k})`} className={styles.refCity}>
-                    <circle r={c.capital ? 3.6 : 2.6} />
-                    <text x={6} y={4} className={c.capital ? styles.capital : undefined}>
-                      {c.name}
-                    </text>
-                  </g>
-                ))}
-
-                {/* Locked rare areas */}
-                {placed
-                  .filter((p) => p.locked)
-                  .map((p) => (
-                    <g key={p.id} className={styles.rareArea} onClick={() => setActive(p.id)}>
-                      <circle cx={p.x} cy={p.y} r={p.r} />
-                      <text x={p.x} y={p.y} transform={`translate(${p.x},${p.y}) scale(${1 / k}) translate(${-p.x},${-p.y})`} textAnchor="middle" dominantBaseline="central">
-                        ?
-                      </text>
-                    </g>
-                  ))}
-
-                {/* Pinned tips (zoomed in only) */}
-                {tipPins.map((p) => (
-                  <g
-                    key={p.id}
-                    transform={`translate(${p.x},${p.y}) scale(${1 / k})`}
-                    className={styles.tipPin}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActive(p.itemId);
-                    }}
-                  >
-                    <rect x={-4} y={-4} width={8} height={8} rx={1.5} transform="rotate(45)" />
-                    <title>{`Tip at ${p.place}: ${p.text}`}</title>
-                  </g>
-                ))}
-
-                {/* Places */}
-                {placed
-                  .filter((p) => !p.locked)
-                  .map((p) => (
-                    <g
-                      key={p.id}
-                      transform={`translate(${p.x},${p.y}) scale(${1 / k})`}
-                      className={`${styles.marker} ${styles[`m_${p.category}`]} ${active === p.id ? styles.markerActive : ""}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActive(p.id);
-                      }}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={p.name}
-                      onKeyDown={(e) => e.key === "Enter" && setActive(p.id)}
-                    >
-                      {p.kind === "city" ? (
-                        <>
-                          <circle r={8} className={styles.cityRing} />
-                          <circle r={3.5} className={styles.dot} />
-                          <text x={12} y={4} className={styles.cityLabel}>
-                            {p.name}
-                          </text>
-                        </>
-                      ) : (
-                        <>
-                          <path d="M0,0 C-6,-8 -9,-12 -9,-17 A9,9 0 1 1 9,-17 C9,-12 6,-8 0,0 Z" className={styles.pin} />
-                          <circle cy={-17} r={3.2} fill="#fff" />
-                        </>
-                      )}
-                    </g>
-                  ))}
-              </g>
-            </svg>
+          {geo && data && (
+            <StateMap
+              geo={geo}
+              items={data.items}
+              filter={filter}
+              viewer={viewer}
+              rareRadiusKm={data.rareRadiusKm}
+              active={active}
+              onActive={setActive}
+              mapRef={mapRef}
+            />
           )}
-
-          <div className={styles.zoomCtl}>
-            <button type="button" onClick={() => zoomBy(1.6)} aria-label="Zoom in">+</button>
-            <button type="button" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom out">−</button>
-          </div>
 
           <div className={styles.legend}>
             <span className={styles.lgPopular}>Popular</span>
             <span className={styles.lgUnderrated}>Underrated</span>
             <span className={styles.lgRare}>Rare</span>
           </div>
-
-          {activeItem && (
-            <PlacePreviewCard
-              item={activeItem}
-              viewer={viewer}
-              anchor={
-                activePlaced
-                  ? { x: activePlaced.x, y: activePlaced.y, t, svg: svgRef.current }
-                  : null
-              }
-              onOpen={() => open(activeItem)}
-              onClose={() => setActive(null)}
-            />
-          )}
         </div>
 
         {/* ── Sidebar ── */}
@@ -357,7 +166,7 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
                 <button
                   type="button"
                   className={`${styles.row} ${active === it.id ? styles.rowActive : ""}`}
-                  onClick={() => setActive(it.id)}
+                  onClick={() => pick(it)}
                   onDoubleClick={() => open(it)}
                 >
                   <span className={`${styles.rowDot} ${styles[`d_${it.category}`]}`} />

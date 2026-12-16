@@ -46,6 +46,19 @@ const SAMPLES = {
     { name: "Manali", category: "popular", lat: 32.24, lng: 77.19, description: "Gateway to the high passes." },
     { name: "Tirthan Valley", category: "underrated", lat: 31.64, lng: 77.44, description: "Trout streams and quiet homestays." },
   ],
+  // A dense cluster to try the street-level map with: several spots within a
+  // few hundred metres, two of them at exactly the same point.
+  "uttar-pradesh": [
+    { name: "Noida", category: "popular", lat: 28.5355, lng: 77.391, description: "Planned city next to Delhi.", attractions: [
+      { name: "Sector 126 Book Cafe", category: "underrated", lat: 28.5442, lng: 77.3321, description: "Quiet reading cafe near the university." },
+      { name: "Third Wave Corner", category: "underrated", lat: 28.5448, lng: 77.3332, description: "Pour-overs and window seats." },
+      { name: "Chai Adda 126", category: "underrated", lat: 28.5436, lng: 77.3315, description: "Cutting chai and bun maska." },
+      { name: "Rooftop Bake House", category: "underrated", lat: 28.5451, lng: 77.3309, description: "Fresh sourdough, terrace seating." },
+      { name: "Upstairs Studio Cafe", category: "underrated", lat: 28.5451, lng: 77.3309, description: "Same building as the bake house, one floor up." },
+      { name: "Okhla Bird Sanctuary", category: "popular", lat: 28.5672, lng: 77.3049, description: "Wetland birds on the Yamuna." },
+    ] },
+    { name: "Hidden Ghat", category: "rare", lat: 25.31, lng: 83.01, description: "A quiet bathing ghat few people know about." },
+  ],
   kerala: [{ name: "Munnar", category: "popular", lat: 10.09, lng: 77.06, description: "Rolling tea estates." }],
   meghalaya: [{ name: "Mawlynnong", category: "underrated", lat: 25.2, lng: 91.92, description: "Living root bridges and a spotless village." }],
   "andaman-and-nicobar-islands": [{ name: "Port Blair", category: "popular", lat: 11.62, lng: 92.73, description: "Capital of the islands." }],

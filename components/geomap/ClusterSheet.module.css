@@ -1,0 +1,60 @@
+.sheet {
+  position: absolute; z-index: 7;
+  top: 12px; right: 12px; bottom: 40px;
+  width: min(320px, calc(100% - 24px));
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  outline: none;
+  animation: slideIn 240ms var(--ease-out) both;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
+.grip { display: none; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 10px 16px; border-bottom: 1px solid var(--line); }
+.head h3 { font-size: 16px; font-weight: 600; }
+.actions { display: flex; align-items: center; gap: 6px; }
+.zoom {
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  font: 500 12.5px var(--font-body); padding: 6px 12px; border-radius: 999px; cursor: pointer;
+}
+.zoom:hover { border-color: var(--accent); color: var(--accent); }
+.x { width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; font-size: 20px; line-height: 1; color: var(--ink); cursor: pointer; }
+.x:hover { background: var(--surface-2); }
+
+.list {
+  list-style: none; overflow-y: auto; padding: 8px;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.card {
+  width: 100%; display: flex; gap: 12px; align-items: center; text-align: left;
+  padding: 8px; border: 1px solid transparent; border-radius: 12px; background: transparent;
+  cursor: pointer; font: inherit; color: inherit;
+}
+.card:hover, .card:focus-visible { background: var(--surface-2); border-color: var(--line); outline: none; }
+.thumb {
+  flex: none; width: 64px; height: 64px; border-radius: 10px; overflow: hidden;
+  background: linear-gradient(135deg, var(--surface-2), var(--popular-soft));
+  display: grid; place-items: center; font-size: 26px; color: var(--sand-dark);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.name { font-weight: 600; font-size: 14.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-muted); }
+.meta :global(.pill) { font-size: 11px; padding: 1px 8px; }
+.where { font-size: 12px; color: var(--text-muted); }
+
+/* Phones: a bottom sheet. */
+@media (max-width: 640px) {
+  .sheet {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%;
+    border-radius: 20px 20px 0 0; border-bottom: none;
+    animation: sheetUp 260ms var(--ease-out) both;
+  }
+  .grip { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 8px auto 0; }
+  .head { padding-top: 6px; }
+}
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }

@@ -156,3 +156,7 @@
 .pd_underrated { fill: var(--underrated); }
 .pd_rare { fill: var(--rare); }
 @keyframes dotIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Let two-finger pinches reach us (they open the street-level map) while
+   one finger still scrolls the page. */
+.pinchable { touch-action: pan-x pan-y; }

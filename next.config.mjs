@@ -2,14 +2,18 @@
 
 // Content Security Policy. Hosts allowed beyond our own origin:
 //   Google Sign-In (accounts.google.com), Cloudinary upload widget and images,
-//   Google Fonts, and Google profile pictures.
+//   Google Fonts, Google profile pictures, and MapTiler (vector tiles,
+//   geocoding and the logo) for the street-level map. MapLibre runs its
+//   tile parser in a blob: worker.
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://accounts.google.com https://upload-widget.cloudinary.com https://widget.cloudinary.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://images.unsplash.com",
-  "connect-src 'self' https://accounts.google.com https://api.cloudinary.com",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://images.unsplash.com https://api.maptiler.com",
+  "connect-src 'self' https://accounts.google.com https://api.cloudinary.com https://api.maptiler.com",
+  "worker-src 'self' blob:",
+  "child-src 'self' blob:",
   "frame-src https://accounts.google.com https://upload-widget.cloudinary.com https://widget.cloudinary.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -45,6 +49,11 @@ const nextConfig = {
       {
         source: "/maps/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      // Inter glyphs for map labels: change only when the font is rebuilt.
+      {
+        source: "/map-glyphs/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, immutable" }],
       },
     ];
   },

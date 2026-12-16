@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadTopo, statesFromTopo, fitProjection, geoPath, labelPoint } from "./geo";
+import { cameraFromProjection } from "@/components/geomap/camera";
 import styles from "./IndiaMap.module.css";
 
 const W = 800;
@@ -52,11 +53,17 @@ function chooseLabel(slug, name, pt) {
  *  filter:   "all" | "popular" | "underrated" | "rare"
  *  selected: mapSlug of the open state (it stays highlighted behind the overlay)
  *  onSelect(mapSlug)
+ *  onZoomIn({ lngLat, origin })  optional: a zoom-in gesture (pinch, ctrl/⌘ +
+ *                wheel, double-click) asks for the street-level map. `origin`
+ *                is the gesture point as a share of the map's width/height.
+ *  apiRef        optional: filled with { camera(), origin(lngLat) } so the
+ *                street-level map can start at exactly this view.
  */
-export default function IndiaMap({ states, markers = [], filter, selected, onSelect }) {
+export default function IndiaMap({ states, markers = [], filter, selected, onSelect, onZoomIn, apiRef }) {
   const [fc, setFc] = useState(null);
   const [hover, setHover] = useState(null); // { slug, x, y }
   const wrapRef = useRef(null);
+  const svgRef = useRef(null);
 
   useEffect(() => {
     let live = true;
@@ -67,6 +74,94 @@ export default function IndiaMap({ states, markers = [], filter, selected, onSel
   }, []);
 
   const projection = useMemo(() => (fc ? fitProjection(fc, W, H, 12) : null), [fc]);
+
+  // Expose the current view for the d3 → MapLibre handover.
+  useEffect(() => {
+    if (!apiRef) return;
+    apiRef.current = projection
+      ? {
+          camera() {
+            const r = wrapRef.current.getBoundingClientRect();
+            return cameraFromProjection(projection, { W, H, width: r.width, height: r.height });
+          },
+          origin(lngLat) {
+            const [x, y] = projection(lngLat);
+            return { x: x / W, y: y / H };
+          },
+        }
+      : null;
+  }, [apiRef, projection]);
+
+  // Zoom-in gestures hand over to the street-level map. Plain wheel and
+  // one-finger drags are left alone so the page still scrolls normally.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || !projection || !onZoomIn) return;
+    const toMap = (clientX, clientY) => {
+      const pt = svgRef.current.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const { x, y } = pt.matrixTransform(svgRef.current.getScreenCTM().inverse());
+      return { lngLat: projection.invert([x, y]), origin: { x: x / W, y: y / H } };
+    };
+    let fired = false;
+    const fire = (clientX, clientY) => {
+      if (fired) return;
+      fired = true;
+      setTimeout(() => (fired = false), 800);
+      onZoomIn(toMap(clientX, clientY));
+    };
+    const onWheel = (e) => {
+      // Trackpad pinch arrives as ctrl + wheel; ⌘/ctrl + mouse wheel too.
+      if ((e.ctrlKey || e.metaKey) && e.deltaY < 0) {
+        e.preventDefault();
+        fire(e.clientX, e.clientY);
+      }
+    };
+    const onDbl = (e) => {
+      e.preventDefault();
+      fire(e.clientX, e.clientY);
+    };
+    // Two-finger pinch on touch screens.
+    const pts = new Map();
+    let startDist = 0;
+    const dist = () => {
+      const [a, b] = [...pts.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    const onDown = (e) => {
+      if (e.pointerType !== "touch") return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) startDist = dist();
+    };
+    const onMove = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && startDist > 0 && dist() > startDist * 1.18) {
+        const [a, b] = [...pts.values()];
+        startDist = 0;
+        fire((a.x + b.x) / 2, (a.y + b.y) / 2);
+      }
+    };
+    const onUp = (e) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) startDist = 0;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("dblclick", onDbl);
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("dblclick", onDbl);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+    };
+  }, [projection, onZoomIn]);
 
   const placed = useMemo(() => {
     if (!projection) return [];
@@ -124,8 +219,9 @@ export default function IndiaMap({ states, markers = [], filter, selected, onSel
   const hovered = hover && shapes.find((s) => s.slug === hover.slug);
 
   return (
-    <div ref={wrapRef} className={styles.wrap} onPointerLeave={() => setHover(null)}>
+    <div ref={wrapRef} className={`${styles.wrap} ${onZoomIn ? styles.pinchable : ""}`} onPointerLeave={() => setHover(null)}>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
         className={styles.svg}
         role="img"

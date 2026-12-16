@@ -80,3 +80,4 @@
 .coordsHint svg { vertical-align: -2px; }
 .coordsError { margin: 0; font-size: 0.8rem; color: #B23A2B; }
 .outside { margin: 8px 0 0; font-size: 0.82rem; color: #9A5A12; }
+.pickerLoading { height: clamp(340px, 56vh, 520px); display: grid; place-items: center; color: var(--text-muted); background: var(--bg); border-radius: 16px; }

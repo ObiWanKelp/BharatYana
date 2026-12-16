@@ -1,0 +1,109 @@
+"use client";
+// The state explorer's map: one state at street level, its districts, every
+// place in it, and pinned tips once you zoom in.
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { geoBounds } from "d3-geo";
+import PlacesMap from "./PlacesMap";
+import { PALETTE } from "./brandStyle";
+
+const EMPTY = { type: "FeatureCollection", features: [] };
+
+function tipsGeoJSON(items) {
+  const features = [];
+  for (const it of items || []) {
+    if (it.locked) continue;
+    for (const p of it.tipPins || []) {
+      features.push({
+        type: "Feature",
+        properties: { itemId: it.id, text: p.text, place: it.name },
+        geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+      });
+    }
+  }
+  return { type: "FeatureCollection", features };
+}
+
+/**
+ * props: geo ({ districts, outline } from the state's topojson), items,
+ * filter, viewer, rareRadiusKm, active, onActive(id), mapRef (filled with the
+ * MapLibre map so the side list can fly to a place).
+ */
+export default function StateMap({ geo, items, filter, viewer, rareRadiusKm, active, onActive, mapRef }) {
+  const view = useMemo(() => {
+    const [[w, s], [e, n]] = geoBounds(geo.outline);
+    return { bounds: [[w, s], [e, n]], padding: 28 };
+  }, [geo]);
+  const local = useRef(null);
+  const onActiveRef = useRef(onActive);
+  onActiveRef.current = onActive;
+
+  const visibleItems = useMemo(
+    () => (filter === "all" ? items : (items || []).filter((i) => i.category === filter)),
+    [items, filter],
+  );
+
+  const onReady = useCallback(
+    (map) => {
+      local.current = map;
+      if (mapRef) mapRef.current = map;
+      map.getSource("goi-districts")?.setData(geo.districts);
+
+      // The explored state's outline, a touch stronger than the others.
+      map.addSource("focus-state", { type: "geojson", data: { type: "Feature", properties: {}, geometry: geo.outline } });
+      map.addLayer(
+        {
+          id: "focus-state",
+          type: "line",
+          source: "focus-state",
+          layout: { "line-join": "round" },
+          paint: { "line-color": PALETTE.accent, "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.6, 12, 3] },
+        },
+        "label-water",
+      );
+
+      // Pinned tips: small diamonds, only once you're zoomed in.
+      map.addSource("tips", { type: "geojson", data: EMPTY });
+      map.addLayer(
+        {
+          id: "tips",
+          type: "symbol",
+          source: "tips",
+          minzoom: 13,
+          layout: {
+            "text-field": "◆",
+            "text-font": ["Inter Regular"],
+            "text-size": 13,
+            "text-allow-overlap": true,
+          },
+          paint: { "text-color": PALETTE.accent, "text-halo-color": "#FFFDF9", "text-halo-width": 2 },
+        },
+        "places-cluster",
+      );
+      map.on("click", "tips", (e) => onActiveRef.current?.(e.features[0].properties.itemId));
+      map.on("mouseenter", "tips", () => (map.getCanvas().style.cursor = "pointer"));
+      map.on("mouseleave", "tips", () => (map.getCanvas().style.cursor = ""));
+      map.getSource("tips").setData(tipsGeoJSON(visibleItems));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [geo],
+  );
+
+  useEffect(() => {
+    local.current?.getSource("tips")?.setData(tipsGeoJSON(visibleItems));
+  }, [visibleItems]);
+
+  return (
+    <PlacesMap
+      view={view}
+      label="Street-level map of this state"
+      items={items}
+      filter={filter}
+      rareRadiusKm={rareRadiusKm}
+      viewer={viewer}
+      active={active}
+      onActive={onActive}
+      onReady={onReady}
+      showLegend={false}
+    />
+  );
+}

@@ -2,12 +2,18 @@
 import { BRAND, titled } from "@/lib/brand";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import IndiaMap from "./IndiaMap";
 import StateExplorer from "./StateExplorer";
 import CategoryFilter from "./CategoryFilter";
 import PlacesCarousel from "./PlacesCarousel";
 import Walkthrough, { TOUR_KEY } from "./Walkthrough";
 import styles from "./HomeExplorer.module.css";
+
+// The street-level map (maplibre-gl) is only downloaded when someone zooms
+// in, or once they show interest by pointing at the map.
+const loadDeepMap = () => import("@/components/geomap/DeepMap");
+const DeepMap = dynamic(loadDeepMap, { ssr: false, loading: () => null });
 
 const COPY = {
   all: "Places travellers love",
@@ -77,6 +83,51 @@ export default function HomeExplorer({ initial }) {
     }
   }, [router]);
 
+  // ── d3 → MapLibre handover ──
+  // phase: "d3" → "opening" (MapLibre loading underneath) → "deep" (d3 has
+  // zoomed and faded away) → "closing" → "d3".
+  const indiaApi = useRef(null);
+  const [deep, setDeep] = useState(null); // { start, target, origin }
+  const [phase, setPhase] = useState("d3");
+  const lastPoint = useRef({ x: 0.5, y: 0.5 });
+
+  const recordPoint = useCallback((e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    lastPoint.current = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  }, []);
+
+  const goDeep = useCallback(
+    (target, origin) => {
+      const api = indiaApi.current;
+      if (!api) {
+        if (target.slug) openState(target.slug);
+        return;
+      }
+      setDeep({ start: api.camera(), target, origin: origin || lastPoint.current });
+      setPhase("opening");
+      if (tour >= 0 && tour < 2) setTour(2);
+    },
+    [openState, tour],
+  );
+  const deepShown = useCallback(() => setPhase("deep"), []);
+  const leaveDeep = useCallback(() => {
+    setPhase("closing");
+    setTimeout(() => {
+      setDeep(null);
+      setPhase("d3");
+    }, 420);
+  }, []);
+
+  // Warm the map bundle once the browser is idle, so the first zoom is quick.
+  // Skipped on data-saver and slow connections.
+  useEffect(() => {
+    const c = navigator.connection;
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return;
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2500));
+    const id = idle(() => loadDeepMap(), { timeout: 6000 });
+    return () => (window.cancelIdleCallback || clearTimeout)(id);
+  }, []);
+
   const filtered = useMemo(
     () => (filter === "all" ? places : places.filter((p) => p.category === filter)),
     [places, filter],
@@ -127,8 +178,43 @@ export default function HomeExplorer({ initial }) {
           className={styles.mapCol}
           onPointerOver={(e) => tour === 0 && e.target.tagName === "path" && setTour(1)}
         >
-          <IndiaMap states={states} markers={markers} filter={filter} selected={selected} onSelect={openState} />
-          <p className={styles.credit}>Boundaries as officially depicted by the Government of India. Data: DataMeet.</p>
+          <div className={`${styles.stage} ${deep ? styles.stageDeep : ""}`} onPointerDownCapture={recordPoint} onPointerEnter={() => loadDeepMap()}>
+            <div
+              className={`${styles.d3Layer} ${phase === "deep" ? styles.d3Out : ""}`}
+              style={deep ? { transformOrigin: `${deep.origin.x * 100}% ${deep.origin.y * 100}%` } : undefined}
+              aria-hidden={phase === "deep" ? true : undefined}
+            >
+              <IndiaMap
+                states={states}
+                markers={markers}
+                filter={filter}
+                selected={selected}
+                onSelect={(slug) => goDeep({ slug })}
+                onZoomIn={({ lngLat, origin }) => goDeep({ lngLat }, origin)}
+                apiRef={indiaApi}
+              />
+            </div>
+            {deep && (
+              <div className={`${styles.deepLayer} ${phase === "deep" ? styles.deepIn : ""}`}>
+                <DeepMap
+                  start={deep.start}
+                  target={deep.target}
+                  states={states}
+                  filter={filter}
+                  viewer={viewer}
+                  onShown={deepShown}
+                  onExit={leaveDeep}
+                  onExplore={openState}
+                />
+              </div>
+            )}
+            {phase === "opening" && <div className={styles.opening}>Zooming in…</div>}
+          </div>
+          <p className={styles.credit}>
+            {phase === "deep"
+              ? "Pinch or use two fingers to move the map. Zoom out to return to the India map."
+              : "Boundaries as officially depicted by the Government of India. Data: DataMeet. Pinch, double-click or tap a state to zoom in."}
+          </p>
         </div>
       </section>
 

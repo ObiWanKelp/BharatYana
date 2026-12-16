@@ -14,6 +14,8 @@
 // Outputs:
 //   public/maps/india-states.json      all states/UTs, low-poly simplified
 //   public/maps/states/<slug>.json     one state: outline + districts
+//   public/maps/india-boundaries.json  states in more detail, drawn over the
+//                                      street-level MapLibre map
 import fs from "node:fs";
 import path from "node:path";
 import mapshaper from "mapshaper";
@@ -64,6 +66,18 @@ for (const name of names) {
   );
   fs.writeFileSync(path.join(statesDir, `${slug}.json`), json);
 }
+
+// 3. Street-level overlay: the same states at the source's full detail (no
+// simplification), because MapLibre can zoom right in. Loaded only when the
+// deep-zoom map opens. ~14 KB gzipped.
+const detailJson = await run(
+  `-i in.json -target states ` +
+    `-each "name=st_nm, slug=st_nm.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')" ` +
+    `-filter-fields name,slug ` +
+    `-o format=topojson quantization=1e6 out.json`,
+  input,
+);
+fs.writeFileSync(path.join(outDir, "india-boundaries.json"), detailJson);
 
 const sizes = fs
   .readdirSync(statesDir)

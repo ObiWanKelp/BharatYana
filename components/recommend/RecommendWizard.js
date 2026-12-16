@@ -21,6 +21,8 @@ const CATS = [
   { id: "rare", label: "Rare", hint: "Fragile or secret; contributors only" },
 ];
 
+const AREA_RADIUS_KM = 50;
+
 function km(a, b) {
   const R = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
@@ -55,19 +57,26 @@ export default function RecommendWizard({ states, viewer }) {
       .catch(() => setExplorer(null));
   }, [mapSlug]);
 
-  // Areas a new place could sit inside, nearest to the pin first.
+  // Areas a new place could sit inside, nearest to the pin first. Once there
+  // is a pin, only areas within AREA_RADIUS_KM of it are offered: a place in
+  // Pune shouldn't be offered "Inside Worli". Areas without a location can't
+  // be measured, so they only show before a pin is dropped.
   const areas = useMemo(() => {
     const list = (explorer?.items || []).filter((i) => i.kind === "city" && !i.locked && i.placeType !== "spot");
     if (!pin) return list.slice(0, 8);
     return list
-      .map((a) => ({ ...a, dist: a.location ? km(pin, a.location) : null }))
-      .sort((a, b) => (a.dist ?? 1e9) - (b.dist ?? 1e9))
+      .filter((a) => a.location)
+      .map((a) => ({ ...a, dist: km(pin, a.location) }))
+      .filter((a) => a.dist <= AREA_RADIUS_KM)
+      .sort((a, b) => a.dist - b.dist)
       .slice(0, 8);
   }, [explorer, pin]);
 
   useEffect(() => {
-    // Suggest the nearest area when the pin is within 25 km of it.
+    // Suggest the nearest area when the pin is within 25 km of it, and drop a
+    // choice that no longer fits after the pin moved.
     if (pin && areas[0]?.dist != null && areas[0].dist < 25) setParent(areas[0].id);
+    else setParent((p) => (p && !areas.some((a) => a.id === p) ? "" : p));
   }, [pin, areas]);
 
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
@@ -195,7 +204,7 @@ export default function RecommendWizard({ states, viewer }) {
                 <label key={a.id} className={`${styles.opt} ${parent === a.id ? styles.optOn : ""}`}>
                   <input type="radio" name="parent" checked={parent === a.id} onChange={() => setParent(a.id)} />
                   <strong>Inside {a.name}</strong>
-                  <span>{a.dist != null ? `${Math.round(a.dist)} km from your pin` : "A place within this area"}</span>
+                  <span>{a.dist != null ? (a.dist < 1 ? "Right next to your pin" : `${Math.round(a.dist)} km from your pin`) : "A place within this area"}</span>
                 </label>
               ))}
               <label className={`${styles.opt} ${parent === "" ? styles.optOn : ""}`}>

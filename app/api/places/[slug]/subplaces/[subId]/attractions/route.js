@@ -6,6 +6,14 @@ import { rateLimit, LIMITS } from "@/lib/security/rateLimit";
 import Place from "@/models/Place";
 import { getViewer, canSeeItem } from "@/lib/places/visibility";
 import { parseDiscoveryInput, applyDiscovery } from "@/lib/places/input";
+
+const AREA_RADIUS_KM = 50;
+// [lng, lat] pairs → great-circle distance in km.
+function distanceKm([lng1, lat1], [lng2, lat2]) {
+  const r = (d) => (d * Math.PI) / 180;
+  const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lng2 - lng1) / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(a));
+}
 import { isAllowedImageUrl, optimiseImageUrl } from "@/lib/security/images";
 import { getCurrentUser, unverifiedResponse } from "@/lib/getCurrentUser";
 
@@ -87,6 +95,20 @@ export async function POST(request, { params }) {
 
   if (!canSeeItem(subplace, await getViewer())) {
     return NextResponse.json({ message: "City/area not found." }, { status: 404 });
+  }
+
+  // A place pinned far from the area can't be "inside" it (e.g. a Pune cafe
+  // inside Worli). Same limit as the recommend form.
+  const pinned = discovery.value.location?.coordinates;
+  const areaAt = subplace.location?.coordinates;
+  if (pinned?.length === 2 && areaAt?.length === 2) {
+    const d = distanceKm(pinned, areaAt);
+    if (d > AREA_RADIUS_KM) {
+      return NextResponse.json(
+        { message: `Your pin is ${Math.round(d)} km from ${subplace.name}. Add it on its own in the state instead.` },
+        { status: 400 },
+      );
+    }
   }
 
   subplace.attractions.push({

@@ -13,6 +13,7 @@ import { TILE_PROVIDER } from "./tiles";
 
 const EMPTY = { type: "FeatureCollection", features: [] };
 export const BOUNDARY_URL = "/maps/india-boundaries.json";
+export const DETAIL_URL = "/maps/india-boundaries-detail.json";
 
 export const overlaySources = {
   "goi-mask": { type: "geojson", data: EMPTY },
@@ -33,7 +34,7 @@ export const overlayLabelLayers = [
     type: "symbol",
     source: "goi-district-labels",
     minzoom: 5.2,
-    maxzoom: 11.5,
+    maxzoom: 10.5,
     layout: {
       "text-field": ["get", "name"],
       "text-font": ["Inter Medium"],
@@ -45,7 +46,7 @@ export const overlayLabelLayers = [
     },
     paint: {
       "text-color": PALETTE.muted,
-      "text-opacity": ["interpolate", ["linear"], ["zoom"], 5.2, 0, 5.8, 0.75, 11, 0.75, 11.5, 0],
+      "text-opacity": ["interpolate", ["linear"], ["zoom"], 5.2, 0, 5.8, 0.75, 10, 0.75, 10.5, 0],
       "text-halo-color": PALETTE.halo,
       "text-halo-width": 1.4,
     },
@@ -142,9 +143,12 @@ export const overlayLayers = [
     type: "line",
     source: "goi-districts",
     minzoom: 6,
+    // District lines come from the 2011 census map, which is only accurate
+    // at district scale, so they fade out before street level.
+    maxzoom: 10.5,
     paint: {
       "line-color": PALETTE.stateLine,
-      "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.25, 12, 0.15],
+      "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.25, 9.5, 0.2, 10.5, 0],
       "line-width": 0.8,
       "line-dasharray": [2, 2],
     },
@@ -177,7 +181,6 @@ export const overlayLayers = [
   },
 ];
 
-let cached = null;
 
 const signedArea = (ring) => {
   let a = 0;
@@ -203,32 +206,83 @@ export function maskOutside(geometry) {
   return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [wind(world, true), ...holes] } };
 }
 
-/** States, merged national outline and outside mask, as GeoJSON. Cached. */
-export function loadBoundaries() {
-  if (!cached) {
-    cached = loadTopo(BOUNDARY_URL).then((topo) => {
-      const obj = topo.objects.states;
-      const states = feature(topo, obj);
-      const outline = merge(topo, obj.geometries);
-      const mask = maskOutside(outline);
-      return {
-        states,
-        outline: { type: "Feature", properties: {}, geometry: outline },
-        mask,
-      };
-    });
+const cache = new Map();
+
+/**
+ * States, merged national outline and outside mask, as GeoJSON. Cached.
+ * `detail: true` loads the street-level file (~800 KB gzipped, every island).
+ */
+export function loadBoundaries({ detail = false } = {}) {
+  const url = detail ? DETAIL_URL : BOUNDARY_URL;
+  if (!cache.has(url)) {
+    cache.set(
+      url,
+      loadTopo(url).then((topo) => {
+        const obj = topo.objects.states;
+        const states = feature(topo, obj);
+        const outline = merge(topo, obj.geometries);
+        return {
+          detail,
+          states,
+          outline: { type: "Feature", properties: {}, geometry: outline },
+          mask: maskOutside(outline),
+        };
+      }),
+    );
   }
-  return cached;
+  return cache.get(url);
 }
 
-/** Fill the overlay sources once the style has loaded. */
-export async function applyBoundaries(map) {
-  const b = await loadBoundaries();
-  if (!map.getSource("goi-states")) return b;
+// Past this zoom the light boundaries are too coarse (and drop the smallest
+// islands), so the detailed file takes over.
+export const DETAIL_ZOOM = 6.5;
+
+function draw(map, b) {
+  if (!map.getSource("goi-states")) return;
+  map._goi = b;
   map.getSource("goi-states").setData(b.states);
   map.getSource("goi-outline").setData(b.outline);
   map.getSource("goi-mask").setData(b.mask);
+  drawFocus(map);
+}
+
+/** The explored state: outline + wash over everything else. */
+function drawFocus(map) {
+  const slug = map._goiFocus;
+  const b = map._goi;
+  if (!slug || !b || !map.getSource("focus-state")) return;
+  const f = b.states.features.find((x) => x.properties.slug === slug);
+  if (!f) return;
+  map.getSource("focus-state").setData(f);
+  map.getSource("focus-mask").setData(maskOutside(f.geometry));
+}
+
+/** Highlight one state (its sources and layers must already exist). */
+export function setFocusState(map, slug) {
+  map._goiFocus = slug;
+  drawFocus(map);
+}
+
+/** Boundaries currently drawn on this map (light or detailed). */
+export const currentBoundaries = (map) => map._goi || null;
+
+/**
+ * Fill the overlay sources once the style has loaded, then switch to the
+ * detailed boundaries the first time the map is zoomed past DETAIL_ZOOM.
+ */
+export async function applyBoundaries(map) {
+  const b = await loadBoundaries();
+  draw(map, b);
   map.getSource("ref-cities")?.setData(REF_CITIES);
+  const upgrade = () => {
+    if (map.getZoom() < DETAIL_ZOOM - 0.25) return;
+    map.off("zoom", upgrade);
+    loadBoundaries({ detail: true })
+      .then((d) => map.getStyle() && draw(map, d))
+      .catch(() => {});
+  };
+  map.on("zoom", upgrade);
+  upgrade();
   return b;
 }
 

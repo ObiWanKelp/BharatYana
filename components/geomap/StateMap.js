@@ -2,10 +2,9 @@
 // The state explorer's map: one state at street level, its districts, every
 // place in it, and pinned tips once you zoom in.
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { geoBounds } from "d3-geo";
 import PlacesMap from "./PlacesMap";
 import { PALETTE } from "./brandStyle";
-import { setDistricts, maskOutside } from "./overlay";
+import { setDistricts, setFocusState } from "./overlay";
 
 const EMPTY = { type: "FeatureCollection", features: [] };
 
@@ -25,15 +24,12 @@ function tipsGeoJSON(items) {
 }
 
 /**
- * props: geo ({ districts, outline } from the state's topojson), items,
+ * props: mapSlug, bounds ([[w,s],[e,n]] from the GoI boundaries), geo ({ districts, outline } from the state's topojson), items,
  * filter, viewer, rareRadiusKm, active, onActive(id), mapRef (filled with the
  * MapLibre map so the side list can fly to a place).
  */
-export default function StateMap({ geo, items, filter, viewer, rareRadiusKm, active, onActive, mapRef }) {
-  const view = useMemo(() => {
-    const [[w, s], [e, n]] = geoBounds(geo.outline);
-    return { bounds: [[w, s], [e, n]], padding: 28 };
-  }, [geo]);
+export default function StateMap({ mapSlug, bounds, geo, items, filter, viewer, rareRadiusKm, active, onActive, mapRef }) {
+  const view = useMemo(() => ({ bounds, padding: 28 }), [bounds]);
   const local = useRef(null);
   const onActiveRef = useRef(onActive);
   onActiveRef.current = onActive;
@@ -52,7 +48,7 @@ export default function StateMap({ geo, items, filter, viewer, rareRadiusKm, act
       // Only the explored state is in focus: everything outside it gets a
       // parchment wash (labels and places outside included), and the state
       // gets a terracotta outline. Cheaper and crisper than a real blur.
-      map.addSource("focus-mask", { type: "geojson", data: maskOutside(geo.outline) });
+      map.addSource("focus-mask", { type: "geojson", data: EMPTY });
       map.addLayer(
         {
           id: "focus-mask",
@@ -62,14 +58,14 @@ export default function StateMap({ geo, items, filter, viewer, rareRadiusKm, act
         },
         "rare-area",
       );
-      map.addSource("focus-state", { type: "geojson", data: { type: "Feature", properties: {}, geometry: geo.outline } });
+      map.addSource("focus-state", { type: "geojson", data: EMPTY });
       map.addLayer(
         {
           id: "focus-state-halo",
           type: "line",
           source: "focus-state",
           layout: { "line-join": "round" },
-          paint: { "line-color": PALETTE.accent, "line-opacity": 0.14, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 6, 12, 12] },
+          paint: { "line-color": PALETTE.accent, "line-opacity": 0.14, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 3, 12, 12] },
         },
         "rare-area",
       );
@@ -79,10 +75,14 @@ export default function StateMap({ geo, items, filter, viewer, rareRadiusKm, act
           type: "line",
           source: "focus-state",
           layout: { "line-join": "round" },
-          paint: { "line-color": PALETTE.accent, "line-opacity": 0.8, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.8, 12, 3] },
+          paint: { "line-color": PALETTE.accent, "line-opacity": 0.8, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1, 9, 2, 12, 3] },
         },
         "rare-area",
       );
+
+      // Drawn from the same GoI boundaries as the national outline, and
+      // redrawn in full detail once the map loads the detailed file.
+      setFocusState(map, mapSlug);
 
       // Pinned tips: small diamonds, only once you're zoomed in.
       map.addSource("tips", { type: "geojson", data: EMPTY });

@@ -25,6 +25,7 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [active, setActive] = useState(null); // item id
+  const [bounds, setBounds] = useState(null);
   const mapRef = useRef(null);
   const closeRef = useRef(null);
 
@@ -37,6 +38,11 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
     setActive(null);
     loadTopo(`/maps/states/${mapSlug}.json`)
       .then((t) => live && setGeo(stateFromTopo(t)))
+      .catch(() => live && setError("Couldn't load the map for this state."));
+    // The map opens framed on the state's GoI boundary (all its islands too).
+    import("@/components/geomap/overlay")
+      .then(({ loadBoundaries, stateBounds }) => loadBoundaries().then((b) => stateBounds(b, mapSlug)))
+      .then((b) => live && setBounds(b))
       .catch(() => live && setError("Couldn't load the map for this state."));
     fetch(`/api/map/${mapSlug}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -112,10 +118,12 @@ export default function StateExplorer({ mapSlug, stateName, filter, onFilter, on
       <div className={styles.panel}>
         {/* ── Map side ── */}
         <div className={styles.mapSide}>
-          {!(geo && data) && !error && <div className={styles.loading}>Loading {stateName}…</div>}
+          {!(geo && data && bounds) && !error && <div className={styles.loading}>Loading {stateName}…</div>}
           {error && <div className={styles.loading}>{error}</div>}
-          {geo && data && (
+          {geo && data && bounds && (
             <StateMap
+              mapSlug={mapSlug}
+              bounds={bounds}
               geo={geo}
               items={data.items}
               filter={filter}

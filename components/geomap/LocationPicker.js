@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { geoContains } from "d3-geo";
 import BrandMap from "./BrandMap";
-import { stateBounds } from "./overlay";
+import { stateBounds, loadBoundaries } from "./overlay";
 import { geocode, TILE_PROVIDER } from "./tiles";
 import { PALETTE } from "./brandStyle";
 import styles from "./LocationPicker.module.css";
@@ -38,6 +38,17 @@ export default function LocationPicker({ mapSlug, stateName, pin, onPin, areas =
   const onPinRef = useRef(onPin);
   onPinRef.current = onPin;
   const [boundaries, setBoundaries] = useState(null);
+  // Which-state checks near a border need the detailed boundaries.
+  const [detail, setDetail] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadBoundaries({ detail: true })
+      .then((d) => live && setDetail(d))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const onReady = useCallback(
     (map, { boundaries: b, maplibregl }) => {
@@ -115,10 +126,11 @@ export default function LocationPicker({ mapSlug, stateName, pin, onPin, areas =
 
   // Which state the pin is actually in.
   const pinState = useMemo(() => {
-    if (!pin || !boundaries) return null;
-    const f = boundaries.states.features.find((s) => geoContains(s, [pin.lng, pin.lat]));
+    const b = detail || boundaries;
+    if (!pin || !b) return null;
+    const f = b.states.features.find((s) => geoContains(s, [pin.lng, pin.lat]));
     return f ? { slug: f.properties.slug, name: f.properties.name } : { slug: null };
-  }, [pin, boundaries]);
+  }, [pin, boundaries, detail]);
 
   const flyTo = (r) => {
     const map = mapRef.current;

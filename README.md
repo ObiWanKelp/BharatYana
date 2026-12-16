@@ -57,7 +57,7 @@ The homepage is built around an interactive map of India (`components/map/`).
 Zooming in on the homepage map, the state explorer and the location picker on `/recommend` use a MapLibre map in BharatYana's own style (`components/geomap/`).
 
 - **Tiles:** MapTiler vector tiles (OpenMapTiles schema). Set `NEXT_PUBLIC_MAPTILER_KEY`. The provider lives in `components/geomap/tiles.js`; to move to Protomaps, add a source there and a matching layer list in `brandStyle.js`.
-- **Style:** `brandStyle.js`. Provider POIs, boundaries and country/state labels are left out on purpose. India's boundaries are drawn from `public/maps/india-boundaries.json` (GoI, via DataMeet; built by `scripts/build-maps.mjs`).
+- **Style:** `brandStyle.js`. Provider POIs, boundaries and country/state labels are left out on purpose. India's boundaries are drawn from DataMeet's full-detail state boundaries (`States/Admin2.shp` in github.com/datameet/maps): `public/maps/india-boundaries.json` (light, country zoom) and `india-boundaries-detail.json` (every island, loaded once you zoom past state level). Rebuild with `DATAMEET_MAPS=<clone> node scripts/build-maps.mjs`.
 - **Labels:** Inter glyphs are served from `public/map-glyphs/` (SIL OFL), so they don't depend on the tile provider.
 - **Attribution:** MapTiler and OpenStreetMap credits and the MapTiler logo are required on the free plan. Don't remove them.
 - **Rare places:** the map reads `/api/map/points` and `/api/map/:state`, both filtered by `lib/places/visibility.js`. `node scripts/check-rare-privacy.mjs <url>` checks that no locked rare place exposes more than its state and blurred area.

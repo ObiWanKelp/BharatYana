@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { geoContains } from "d3-geo";
 import PlacesMap from "./PlacesMap";
-import { stateBounds, showStateDistricts } from "./overlay";
+import { stateBounds, showStateDistricts, currentBoundaries } from "./overlay";
 import styles from "./DeepMap.module.css";
 
 let pointsPromise = null;
@@ -79,9 +79,10 @@ export default function DeepMap({ start, target, states, filter, viewer, onShown
 
       // Which state is in the middle of the view (for the "Explore" chip).
       const whereAmI = () => {
-        if (!boundaries) return;
+        const b = currentBoundaries(map) || boundaries;
+        if (!b) return;
         const c = map.getCenter();
-        const f = boundaries.states.features.find((s) => geoContains(s, [c.lng, c.lat]));
+        const f = b.states.features.find((s) => geoContains(s, [c.lng, c.lat]));
         const slug = f ? f.properties.slug : null;
         setHere(slug);
         // District lines and names for the state in the middle of the view.

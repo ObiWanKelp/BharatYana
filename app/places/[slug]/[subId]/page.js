@@ -1,4 +1,6 @@
 // app/places/[slug]/[subId]/page.js
+import CategoryTag from "@/components/categories/CategoryTag";
+import { isPlaceCategory } from "@/lib/places/placeCategories";
 import { BRAND, titled } from "@/lib/brand";
 import "@/models/User";
 import { notFound } from "next/navigation";
@@ -104,6 +106,7 @@ export default async function SubplacePage({ params }) {
       name: a.name,
       image: a.image || null,
       description: a.description || null,
+      placeCategory: isPlaceCategory(a.placeCategory) ? a.placeCategory : null,
       avgRating: a.avgRating || 0,
       totalRatings: a.totalRatings || 0,
     }));
@@ -136,6 +139,11 @@ export default async function SubplacePage({ params }) {
             trail={[{ label: place.name, href: `/places/${slug}` }, { label: sub.name }]}
           />
           <h1 className={styles.heroTitle}>{sub.name}</h1>
+          {isPlaceCategory(raw.placeCategory) && (
+            <p className={styles.heroTag}>
+              <CategoryTag id={raw.placeCategory} />
+            </p>
+          )}
           {sub.description && (
             <p className={styles.heroDesc}>{sub.description}</p>
           )}

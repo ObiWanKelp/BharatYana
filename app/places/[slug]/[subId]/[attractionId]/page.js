@@ -1,4 +1,6 @@
 // app/places/[slug]/[subId]/[attractionId]/page.js
+import CategoryTag from "@/components/categories/CategoryTag";
+import { isPlaceCategory } from "@/lib/places/placeCategories";
 import { BRAND, titled } from "@/lib/brand";
 import "@/models/User";
 import { notFound } from "next/navigation";
@@ -129,6 +131,11 @@ export default async function AttractionPage({ params }) {
             ]}
           />
           <h1 className={styles.heroTitle}>{attraction.name}</h1>
+          {isPlaceCategory(attractionRaw.placeCategory) && (
+            <p className={styles.heroTag}>
+              <CategoryTag id={attractionRaw.placeCategory} />
+            </p>
+          )}
           {attraction.description && (
             <p className={styles.heroDesc}>{attraction.description}</p>
           )}

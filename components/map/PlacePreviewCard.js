@@ -1,4 +1,5 @@
 "use client";
+import CategoryTag from "@/components/categories/CategoryTag";
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./PlacePreviewCard.module.css";
@@ -109,6 +110,7 @@ export default function PlacePreviewCard({ item, viewer, anchor, onOpen, onClose
       </div>
       <div className={styles.body}>
         <span className={`pill pill-${item.category}`}>{LABEL[item.category]}</span>
+        <CategoryTag id={item.placeCategory} size="sm" />
         <h3 className={styles.name}>{item.name}</h3>
         <p className={styles.where}>
           {item.kind === "city" ? item.stateName : `${item.cityName}, ${item.stateName}`}

@@ -81,6 +81,11 @@ const discoveryFields = {
     enum: ["popular", "underrated", "rare"],
     default: "popular",
   },
+  // What the place is (cafe, beach, fort…): an id from
+  // lib/places/placeCategories.js. Optional, and deliberately not an enum so
+  // categories can be added to or removed from that list without breaking
+  // places that were saved earlier.
+  placeCategory: { type: String, trim: true, maxlength: 40, default: undefined },
   location: { type: pointSchema, default: undefined },
   approxLocation: { type: pointSchema, default: undefined },
   tips: [tipSchema],

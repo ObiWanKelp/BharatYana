@@ -7,6 +7,8 @@ import IndiaMap from "./IndiaMap";
 import StateExplorer from "./StateExplorer";
 import CategoryFilter from "./CategoryFilter";
 import PlacesCarousel from "./PlacesCarousel";
+import TypeFilter from "@/components/categories/TypeFilter";
+import { matchesFilters, placeCategory } from "@/lib/places/placeCategories";
 import Walkthrough, { TOUR_KEY } from "./Walkthrough";
 import styles from "./HomeExplorer.module.css";
 
@@ -31,6 +33,7 @@ export default function HomeExplorer({ initial }) {
   const router = useRouter();
   const params = useSearchParams();
   const [filter, setFilter] = useState("all");
+  const [type, setType] = useState("all"); // place category: "all" or an id
   const selected = params.get("state");
   const focus = params.get("focus");
 
@@ -128,10 +131,19 @@ export default function HomeExplorer({ initial }) {
     return () => (window.cancelIdleCallback || clearTimeout)(id);
   }, []);
 
-  const filtered = useMemo(
-    () => (filter === "all" ? places : places.filter((p) => p.category === filter)),
-    [places, filter],
-  );
+  const filtered = useMemo(() => places.filter((p) => matchesFilters(p, filter, type)), [places, filter, type]);
+
+  // How many places of each category there are (for the active popularity filter).
+  const typeCounts = useMemo(() => {
+    const c = {};
+    for (const s of Object.values(states)) {
+      for (const [id, t] of Object.entries(s.stats.types || {})) {
+        c[id] = (c[id] || 0) + (filter === "all" ? t.total : t[filter] || 0);
+      }
+    }
+    return c;
+  }, [states, filter]);
+  const typeLabel = placeCategory(type)?.label;
 
   const totals = useMemo(() => {
     const t = { places: 0, states: 0, rare: 0 };
@@ -161,6 +173,7 @@ export default function HomeExplorer({ initial }) {
           </p>
           <div className={styles.filters}>
             <CategoryFilter value={filter} onChange={pickFilter} pulse={tour === 2 && !rareTried ? "rare" : undefined} />
+            <TypeFilter value={type} onChange={setType} counts={typeCounts} />
           </div>
           <dl className={styles.numbers}>
             <div><dt>{totals.places}</dt><dd>places shared</dd></div>
@@ -188,6 +201,7 @@ export default function HomeExplorer({ initial }) {
                 states={states}
                 markers={markers}
                 filter={filter}
+                type={type}
                 selected={selected}
                 onSelect={(slug) => goDeep({ slug })}
                 onZoomIn={({ lngLat, origin }) => goDeep({ lngLat }, origin)}
@@ -201,6 +215,7 @@ export default function HomeExplorer({ initial }) {
                   target={deep.target}
                   states={states}
                   filter={filter}
+                  type={type}
                   viewer={viewer}
                   onShown={deepShown}
                   onExit={leaveDeep}
@@ -220,16 +235,16 @@ export default function HomeExplorer({ initial }) {
 
       <section className={`${styles.carousel} ${selected ? styles.behind : ""}`}>
         <div className={styles.carouselHead}>
-          <h2>{COPY[filter]}</h2>
+          <h2>{typeLabel ? `${COPY[filter]}: ${typeLabel}` : COPY[filter]}</h2>
           <p>{filter === "rare" ? "Rare places stay hidden until you've contributed." : "Swipe through places from across the country."}</p>
         </div>
         <PlacesCarousel
           places={filtered}
           onLockedClick={(p) => openState(p.mapSlug)}
           emptyText={
-            filter === "all"
+            filter === "all" && type === "all"
               ? "No places yet. Open a state on the map and recommend the first one."
-              : `No ${filter} places yet. Know one? Open its state and recommend it.`
+              : `No ${[filter !== "all" && filter, typeLabel && typeLabel.toLowerCase()].filter(Boolean).join(" ")} places yet. Know one? Open its state and recommend it.`
           }
         />
       </section>
@@ -241,6 +256,8 @@ export default function HomeExplorer({ initial }) {
           stateName={selectedName}
           filter={filter}
           onFilter={pickFilter}
+          type={type}
+          onType={setType}
           pulse={tour === 2 && !rareTried ? "rare" : undefined}
           onClose={closeState}
           viewer={viewer}

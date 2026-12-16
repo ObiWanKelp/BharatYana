@@ -1,6 +1,7 @@
 "use client";
 // The state explorer's map: one state at street level, its districts, every
 // place in it, and pinned tips once you zoom in.
+import { matchesFilters } from "@/lib/places/placeCategories";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import PlacesMap from "./PlacesMap";
 import { PALETTE } from "./brandStyle";
@@ -25,18 +26,18 @@ function tipsGeoJSON(items) {
 
 /**
  * props: mapSlug, bounds ([[w,s],[e,n]] from the GoI boundaries), geo ({ districts, outline } from the state's topojson), items,
- * filter, viewer, rareRadiusKm, active, onActive(id), mapRef (filled with the
+ * filter, type, viewer, rareRadiusKm, active, onActive(id), mapRef (filled with the
  * MapLibre map so the side list can fly to a place).
  */
-export default function StateMap({ mapSlug, bounds, geo, items, filter, viewer, rareRadiusKm, active, onActive, mapRef }) {
+export default function StateMap({ mapSlug, bounds, geo, items, filter, type = "all", viewer, rareRadiusKm, active, onActive, mapRef }) {
   const view = useMemo(() => ({ bounds, padding: 28 }), [bounds]);
   const local = useRef(null);
   const onActiveRef = useRef(onActive);
   onActiveRef.current = onActive;
 
   const visibleItems = useMemo(
-    () => (filter === "all" ? items : (items || []).filter((i) => i.category === filter)),
-    [items, filter],
+    () => (items || []).filter((i) => matchesFilters(i, filter, type)),
+    [items, filter, type],
   );
 
   const onReady = useCallback(
@@ -121,6 +122,7 @@ export default function StateMap({ mapSlug, bounds, geo, items, filter, viewer, 
       label="Street-level map of this state"
       items={items}
       filter={filter}
+      type={type}
       rareRadiusKm={rareRadiusKm}
       viewer={viewer}
       active={active}

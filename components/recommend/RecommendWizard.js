@@ -6,6 +6,7 @@ import { CldUploadWidget } from "next-cloudinary";
 import IndiaMap from "@/components/map/IndiaMap";
 import Icon from "@/components/Icon";
 import { parseCoords } from "@/components/DiscoveryFields";
+import CategoryPicker from "@/components/categories/CategoryPicker";
 import styles from "./RecommendWizard.module.css";
 
 // Street-level picker with search; maplibre-gl loads only on this step.
@@ -40,7 +41,7 @@ export default function RecommendWizard({ states, viewer }) {
   const [pin, setPin] = useState(null);
   const [explorer, setExplorer] = useState(null);
   const [parent, setParent] = useState(""); // "" = on its own, else area id
-  const [form, setForm] = useState({ name: "", description: "", category: "popular", placeType: "", image: "" });
+  const [form, setForm] = useState({ name: "", description: "", category: "popular", placeCategory: "", placeType: "", image: "" });
   const [status, setStatus] = useState({ busy: false, error: "", done: false });
 
   const state = mapSlug ? states[mapSlug] : null;
@@ -77,12 +78,17 @@ export default function RecommendWizard({ states, viewer }) {
       setStatus({ busy: false, error: "Choose whether it's an area or a single spot.", done: false });
       return;
     }
+    if (!form.placeCategory) {
+      setStatus({ busy: false, error: "Pick a category, like cafe, beach or fort.", done: false });
+      return;
+    }
     setStatus({ busy: true, error: "", done: false });
     const common = {
       name: form.name,
       description: form.description || undefined,
       image: form.image || undefined,
       category: form.category,
+      placeCategory: form.placeCategory,
       ...(pin && { lat: Number(pin.lat.toFixed(5)), lng: Number(pin.lng.toFixed(5)) }),
     };
     const url = parent
@@ -108,7 +114,7 @@ export default function RecommendWizard({ states, viewer }) {
     setMapSlug(null);
     setPin(null);
     setParent("");
-    setForm({ name: "", description: "", category: "popular", placeType: "", image: "" });
+    setForm({ name: "", description: "", category: "popular", placeCategory: "", placeType: "", image: "" });
     setStatus({ busy: false, error: "", done: false });
   }
 
@@ -222,6 +228,11 @@ export default function RecommendWizard({ states, viewer }) {
             <span className={styles.label}>Name</span>
             <input value={form.name} onChange={(e) => set("name")(e.target.value)} required minLength={2} maxLength={100} placeholder="e.g. Radhanagar Beach" />
           </label>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="rw-category">What is it?</label>
+            <CategoryPicker id="rw-category" value={form.placeCategory} onChange={set("placeCategory")} required />
+          </div>
 
           <label className={styles.field}>
             <span className={styles.label}>Why should people go?</span>

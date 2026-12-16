@@ -1,4 +1,5 @@
 import { BRAND, titled } from "@/lib/brand";
+import CategoryTag from "@/components/categories/CategoryTag";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
@@ -105,6 +106,7 @@ export default async function TravellerPage({ params }) {
               <li key={c.id}>
                 <Link href={c.href} className={styles.place}>
                   <span className={`pill pill-${c.category}`}>{c.category}</span>
+                  <CategoryTag id={c.placeCategory} size="sm" />
                   <strong>{c.name}</strong>
                   <span className={styles.muted}>
                     <Icon name="pin" size={13} /> {c.cityName ? `${c.cityName}, ` : ""}{c.stateName}

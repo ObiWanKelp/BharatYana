@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { placeCategory } from "@/lib/places/placeCategories";
 import Image from "next/image";
 import Icon from "@/components/Icon";
 import styles from "./Nearby.module.css";
@@ -38,7 +39,9 @@ export default function NearbyList({ items }) {
                 <span className={`${styles.dot} ${styles[p.category]}`} />
                 {p.category[0].toUpperCase() + p.category.slice(1)}
                 {" · "}
-                {p.kind === "city" ? (p.placeType === "spot" ? "Spot" : "Area") : "Spot"}
+                {placeCategory(p.placeCategory)
+                  ? `${placeCategory(p.placeCategory).icon} ${placeCategory(p.placeCategory).label}`
+                  : p.kind === "city" ? (p.placeType === "spot" ? "Spot" : "Area") : "Spot"}
                 {p.cityName && p.kind !== "city" ? ` in ${p.cityName}` : ""}
               </span>
             </span>

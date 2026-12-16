@@ -3,22 +3,24 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./DiscoveryEditor.module.css";
 import Icon from "@/components/Icon";
+import CategoryPicker from "@/components/categories/CategoryPicker";
 
 /**
  * Lets an admin set a city's / attraction's category and map location.
  * Location is typed as "lat, lng" (what Google Maps copies when you
  * right-click a spot).
  */
-export default function DiscoveryEditor({ placeId, subplaceId, attractionId, category, location, placeType }) {
+export default function DiscoveryEditor({ placeId, subplaceId, attractionId, category, location, placeType, placeCategory }) {
   const router = useRouter();
   const [cat, setCat] = useState(category || "popular");
   const [type, setType] = useState(placeType || "area");
+  const [kind, setKind] = useState(placeCategory || "none");
   const [coords, setCoords] = useState(location ? `${location.lat}, ${location.lng}` : "");
   const [state, setState] = useState({ saving: false, msg: "", error: "" });
 
   async function save(e) {
     e.preventDefault();
-    const body = { subplaceId, attractionId, category: cat, ...(!attractionId && { placeType: type }) };
+    const body = { subplaceId, attractionId, category: cat, placeCategory: kind || "none", ...(!attractionId && { placeType: type }) };
     if (coords.trim()) {
       const m = coords.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
       if (!m) {
@@ -51,6 +53,9 @@ export default function DiscoveryEditor({ placeId, subplaceId, attractionId, cat
           <option value="underrated">Underrated</option>
           <option value="rare">Rare</option>
         </select>
+        <div className={styles.kind}>
+          <CategoryPicker id={`kind-${attractionId || subplaceId}`} value={kind} onChange={setKind} allowNone />
+        </div>
         {!attractionId && (
           <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Area or spot">
             <option value="area">Area (can contain places)</option>

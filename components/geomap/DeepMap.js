@@ -15,12 +15,12 @@ import styles from "./DeepMap.module.css";
  *  start     { center, zoom } matching the d3 map
  *  target    { slug } or { lngLat }
  *  states    homepage per-state data (names, which states have a page)
- *  filter, viewer
+ *  filter, type, viewer
  *  onShown()           the map is drawn at the d3 view: start the crossfade
  *  onExit()            back to the d3 map
  *  onExplore(slug)     open the state explorer
  */
-export default function DeepMap({ start, target, states, filter, viewer, onShown, onExit, onExplore }) {
+export default function DeepMap({ start, target, states, filter, type = "all", viewer, onShown, onExit, onExplore }) {
   setViewer(viewer);
   const [data, setData] = useState(() => (hasAny() ? snapshot() : null));
   const [error, setError] = useState(false);
@@ -132,6 +132,7 @@ export default function DeepMap({ start, target, states, filter, viewer, onShown
         items={data?.items || []}
         rareRadiusKm={data?.rareRadiusKm}
         filter={filter}
+        type={type}
         viewer={viewer}
         onReady={onReady}
       >

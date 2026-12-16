@@ -1,6 +1,6 @@
 import { invalidateMapCache } from "@/lib/places/mapData";
 // POST /api/admin/places/:id/discovery
-// Body: { subplaceId, attractionId?, category?, placeType?, lat?, lng? }
+// Body: { subplaceId, attractionId?, category?, placeCategory?, placeType?, lat?, lng? }
 // Admins set or correct a city's / attraction's category and map location.
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
@@ -53,6 +53,7 @@ export async function POST(req, { params }) {
   return Response.json({
     message: "Saved",
     category: item.category,
+    placeCategory: item.placeCategory || null,
     placeType: attractionId ? "spot" : item.placeType,
     location: item.location
       ? { lat: item.location.coordinates[1], lng: item.location.coordinates[0] }

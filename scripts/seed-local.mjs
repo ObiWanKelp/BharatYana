@@ -35,40 +35,40 @@ const img = (id) => `https://images.unsplash.com/${id}?w=800&q=70`;
 
 const SAMPLES = {
   rajasthan: [
-    { name: "Udaipur", category: "popular", lat: 24.59, lng: 73.71, description: "Lakes, palaces and rooftop sunsets.", attractions: [
-      { name: "Bagore Ki Haveli", category: "popular", lat: 24.58, lng: 73.68, description: "18th-century haveli on Lake Pichola with an evening folk dance." },
-      { name: "Sajjangarh Monsoon Palace", category: "underrated", lat: 24.593, lng: 73.64, description: "Hilltop palace with the best sunset view of the lakes." },
+    { name: "Udaipur", placeCategory: "city", category: "popular", lat: 24.59, lng: 73.71, description: "Lakes, palaces and rooftop sunsets.", attractions: [
+      { name: "Bagore Ki Haveli", placeCategory: "museum", category: "popular", lat: 24.58, lng: 73.68, description: "18th-century haveli on Lake Pichola with an evening folk dance." },
+      { name: "Sajjangarh Monsoon Palace", placeCategory: "palace", category: "underrated", lat: 24.593, lng: 73.64, description: "Hilltop palace with the best sunset view of the lakes." },
     ] },
-    { name: "Bundi", category: "underrated", lat: 25.44, lng: 75.64, description: "Stepwells and blue lanes, without the crowds." },
-    { name: "Khichan", category: "rare", lat: 27.13, lng: 72.42, description: "Where thousands of demoiselle cranes winter." },
+    { name: "Bundi", placeCategory: "stepwell", category: "underrated", lat: 25.44, lng: 75.64, description: "Stepwells and blue lanes, without the crowds." },
+    { name: "Khichan", placeCategory: "wildlife", category: "rare", lat: 27.13, lng: 72.42, description: "Where thousands of demoiselle cranes winter." },
   ],
   "himachal-pradesh": [
-    { name: "Manali", category: "popular", lat: 32.24, lng: 77.19, description: "Gateway to the high passes." },
-    { name: "Tirthan Valley", category: "underrated", lat: 31.64, lng: 77.44, description: "Trout streams and quiet homestays." },
+    { name: "Manali", placeCategory: "hill-station", category: "popular", lat: 32.24, lng: 77.19, description: "Gateway to the high passes." },
+    { name: "Tirthan Valley", placeCategory: "village", category: "underrated", lat: 31.64, lng: 77.44, description: "Trout streams and quiet homestays." },
   ],
   // A dense cluster to try the street-level map with: several spots within a
   // few hundred metres, two of them at exactly the same point.
   "uttar-pradesh": [
-    { name: "Noida", category: "popular", lat: 28.5355, lng: 77.391, description: "Planned city next to Delhi.", attractions: [
-      { name: "Sector 126 Book Cafe", category: "underrated", lat: 28.5442, lng: 77.3321, description: "Quiet reading cafe near the university." },
-      { name: "Third Wave Corner", category: "underrated", lat: 28.5448, lng: 77.3332, description: "Pour-overs and window seats." },
-      { name: "Chai Adda 126", category: "underrated", lat: 28.5436, lng: 77.3315, description: "Cutting chai and bun maska." },
-      { name: "Rooftop Bake House", category: "underrated", lat: 28.5451, lng: 77.3309, description: "Fresh sourdough, terrace seating." },
-      { name: "Upstairs Studio Cafe", category: "underrated", lat: 28.5451, lng: 77.3309, description: "Same building as the bake house, one floor up." },
-      { name: "Okhla Bird Sanctuary", category: "popular", lat: 28.5672, lng: 77.3049, description: "Wetland birds on the Yamuna." },
+    { name: "Noida", placeCategory: "city", category: "popular", lat: 28.5355, lng: 77.391, description: "Planned city next to Delhi.", attractions: [
+      { name: "Sector 126 Book Cafe", placeCategory: "cafe", category: "underrated", lat: 28.5442, lng: 77.3321, description: "Quiet reading cafe near the university." },
+      { name: "Third Wave Corner", placeCategory: "cafe", category: "underrated", lat: 28.5448, lng: 77.3332, description: "Pour-overs and window seats." },
+      { name: "Chai Adda 126", placeCategory: "street-food", category: "underrated", lat: 28.5436, lng: 77.3315, description: "Cutting chai and bun maska." },
+      { name: "Rooftop Bake House", placeCategory: "sweets", category: "underrated", lat: 28.5451, lng: 77.3309, description: "Fresh sourdough, terrace seating." },
+      { name: "Upstairs Studio Cafe", placeCategory: "cafe", category: "underrated", lat: 28.5451, lng: 77.3309, description: "Same building as the bake house, one floor up." },
+      { name: "Okhla Bird Sanctuary", placeCategory: "wildlife", category: "popular", lat: 28.5672, lng: 77.3049, description: "Wetland birds on the Yamuna." },
     ] },
-    { name: "Hidden Ghat", category: "rare", lat: 25.31, lng: 83.01, description: "A quiet bathing ghat few people know about." },
+    { name: "Hidden Ghat", placeCategory: "river-ghat", category: "rare", lat: 25.31, lng: 83.01, description: "A quiet bathing ghat few people know about." },
   ],
-  kerala: [{ name: "Munnar", category: "popular", lat: 10.09, lng: 77.06, description: "Rolling tea estates." }],
-  meghalaya: [{ name: "Mawlynnong", category: "underrated", lat: 25.2, lng: 91.92, description: "Living root bridges and a spotless village." }],
-  "andaman-and-nicobar-islands": [{ name: "Port Blair", category: "popular", lat: 11.62, lng: 92.73, description: "Capital of the islands." }],
+  kerala: [{ name: "Munnar", placeCategory: "hill-station", category: "popular", lat: 10.09, lng: 77.06, description: "Rolling tea estates." }],
+  meghalaya: [{ name: "Mawlynnong", placeCategory: "village", category: "underrated", lat: 25.2, lng: 91.92, description: "Living root bridges and a spotless village." }],
+  "andaman-and-nicobar-islands": [{ name: "Port Blair", placeCategory: "city", category: "popular", lat: 11.62, lng: 92.73, description: "Capital of the islands." }],
 };
 
 for (const slug of Object.keys(STATE_CITIES)) {
   const subplaces = (SAMPLES[slug] || []).map((s) => {
     const location = pt(s.lat, s.lng);
     return {
-      name: s.name, description: s.description, category: s.category, status: "approved",
+      name: s.name, description: s.description, category: s.category, placeCategory: s.placeCategory, status: "approved",
       createdBy: author._id, location, approxLocation: makeApproxLocation(location),
       avgRating: 3.5 + Math.random() * 1.5, totalRatings: 1 + Math.floor(Math.random() * 30),
       attractions: (s.attractions || []).map((a) => {

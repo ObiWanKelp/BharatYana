@@ -52,7 +52,17 @@ The homepage is built around an interactive map of India (`components/map/`).
 - **Rare places** are hidden from anyone who hasn't unlocked them. All public reads go through `lib/places/visibility.js`; locked places only expose their state and a randomly offset area (`approxLocation`). Users unlock rare places after `RARE_UNLOCK_CONTRIBUTIONS` (default 3) of their submissions are approved. Admins and the person who submitted a place always see it.
 - **Photo review.** Photos from people with fewer than `PHOTO_TRUST_CONTRIBUTIONS` (default 1) approved contributions wait in the admin panel's "Photos to review" list. Admins and trusted contributors' photos go live straight away. Anyone can report a live photo, tip or comment, and reports land in the admin panel.
 
-### Street-level map (MapLibre)
+### Place categories (cafe, beach, fort…)
+
+Every city, spot and place can have one category, separate from Popular / Underrated / Rare. **To add, rename or remove categories, edit `lib/places/placeCategories.js`** (instructions are at the top of that file) and redeploy. Places save the category `id`, so change a label freely but never reuse an id.
+
+- Stored in the optional `placeCategory` field on subplaces and attractions (no enum, so removing a category never breaks saved places).
+- Picked in /recommend, the state and area "recommend" forms, and the admin panel (which can also clear it).
+- Shown on map cards, cluster lists, carousels, the state explorer, state, area and place pages, nearby lists and traveller profiles.
+- Filterable on the homepage (both maps and the carousel), the state explorer, state pages, area pages and the search box.
+- Locked rare places never carry their category.
+
+## Street-level map (MapLibre)
 
 Zooming in on the homepage map, the state explorer and the location picker on `/recommend` use a MapLibre map in BharatYana's own style (`components/geomap/`).
 

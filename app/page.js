@@ -23,8 +23,13 @@ export default async function HomePage() {
   // Existing search + state browser, kept below the map. Cities are fed from the
   // visibility-filtered overview so locked rare places never appear in search.
   const citiesByState = {};
-  for (const c of overview.cities) {
-    (citiesByState[c.stateSlug] ||= []).push({ _id: c.id, name: c.name, description: c.description });
+  for (const c of overview.searchable) {
+    (citiesByState[c.stateSlug] ||= []).push({
+      _id: c.id,
+      name: c.name,
+      description: c.description,
+      placeCategory: c.placeCategory,
+    });
   }
   const places = raw.map((p) => ({
     _id: p._id.toString(),

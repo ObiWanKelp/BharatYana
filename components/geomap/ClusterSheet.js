@@ -1,6 +1,7 @@
 "use client";
 // The places inside a tapped cluster, as cards. A bottom sheet on phones and
 // a side list on wider screens (both inside the map).
+import CategoryTag from "@/components/categories/CategoryTag";
 import { useEffect, useRef } from "react";
 import styles from "./ClusterSheet.module.css";
 
@@ -53,6 +54,7 @@ export default function ClusterSheet({ items, canSplit, onZoom, onPick, onClose 
                 <span className={styles.name}>{it.name}</span>
                 <span className={styles.meta}>
                   <span className={`pill pill-${it.category}`}>{LABEL[it.category]}</span>
+                  <CategoryTag id={it.placeCategory} size="sm" />
                   <span>{it.avgRating > 0 ? `★ ${it.avgRating.toFixed(1)}` : "Not rated yet"}</span>
                 </span>
                 {it.cityName && <span className={styles.where}>{it.cityName}</span>}

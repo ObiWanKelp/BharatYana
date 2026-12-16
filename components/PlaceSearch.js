@@ -6,43 +6,62 @@ import StateCarousel from "./StateCarousel";
 import styles from "./PlaceSearch.module.css";
 import cardStyles from "./PlaceCard.module.css";
 import Icon from "@/components/Icon";
+import TypeFilter from "@/components/categories/TypeFilter";
+import { placeCategory } from "@/lib/places/placeCategories";
 
-// places shape: [{ _id, name, slug, image, description, subplaces: [{ _id, name, description }] }]
+// places shape: [{ _id, name, slug, image, description,
+//   subplaces: [{ _id, name, description, placeCategory }] }]
+// (subplaces holds every visible city, spot and place in the state)
 export default function PlaceSearch({ places }) {
   const [query, setQuery] = useState("");
   const [activeState, setActiveState] = useState("");
+  const [type, setType] = useState("all");
 
   const q = query.trim().toLowerCase();
 
+  const typeCounts = useMemo(() => {
+    const c = {};
+    for (const p of places) for (const s of p.subplaces || []) if (s.placeCategory) c[s.placeCategory] = (c[s.placeCategory] || 0) + 1;
+    return c;
+  }, [places]);
+
   const results = useMemo(() => {
-    if (!q && !activeState)
+    if (!q && !activeState && type === "all")
       return places.map((p) => ({ ...p, matchedSubs: [] }));
 
     return places.reduce((acc, place) => {
-      const nameMatch = place.name.toLowerCase().includes(q);
+      const nameMatch = type === "all" && place.name.toLowerCase().includes(q);
 
       // state-carousel filter: exact name match (carousel now uses real place names)
       const stateMatch = !activeState || place.name === activeState;
 
       // search subplaces for query matches
-      const matchedSubs = q
-        ? (place.subplaces || []).filter(
-            (s) =>
-              s.name.toLowerCase().includes(q) ||
-              (s.description || "").toLowerCase().includes(q),
-          )
-        : [];
+      // A category filter narrows to places of that category; the query also
+      // matches category names ("cafe", "fort").
+      const matchedSubs =
+        q || type !== "all"
+          ? (place.subplaces || []).filter((s) => {
+              if (type !== "all" && s.placeCategory !== type) return false;
+              if (!q) return true;
+              const cat = placeCategory(s.placeCategory)?.label.toLowerCase() || "";
+              return (
+                s.name.toLowerCase().includes(q) ||
+                (s.description || "").toLowerCase().includes(q) ||
+                (cat && cat.includes(q))
+              );
+            })
+          : [];
 
-      const queryHit = !q || nameMatch || matchedSubs.length > 0;
+      const queryHit = type !== "all" ? matchedSubs.length > 0 : !q || nameMatch || matchedSubs.length > 0;
 
       if (queryHit && stateMatch) {
         acc.push({ ...place, matchedSubs });
       }
       return acc;
     }, []);
-  }, [q, activeState, places]);
+  }, [q, activeState, places, type]);
 
-  const isFiltering = !!q || !!activeState;
+  const isFiltering = !!q || !!activeState || type !== "all";
 
   return (
     <>
@@ -77,6 +96,11 @@ export default function PlaceSearch({ places }) {
             </button>
           )}
         </div>
+        {Object.keys(typeCounts).length > 0 && (
+          <div className={styles.typeRow}>
+            <TypeFilter value={type} onChange={setType} counts={typeCounts} />
+          </div>
+        )}
 
         {/* active filter chips + count */}
         {isFiltering && (
@@ -211,7 +235,12 @@ function ResultCard({ place, matchedSubs, query }) {
           >
             {matchedSubs.map((s) => (
               <span key={s._id} className={styles.matchTag}>
-                <Icon name="pin" size={14} /> <Highlight text={s.name} query={query} />
+                {placeCategory(s.placeCategory) ? (
+                  <span aria-hidden>{placeCategory(s.placeCategory).icon}</span>
+                ) : (
+                  <Icon name="pin" size={14} />
+                )}{" "}
+                <Highlight text={s.name} query={query} />
               </span>
             ))}
           </div>

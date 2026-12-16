@@ -6,7 +6,7 @@ import { CldUploadWidget } from "next-cloudinary";
 import DiscoveryFields, { parseCoords } from "./DiscoveryFields";
 import Icon from "@/components/Icon";
 
-const EMPTY = { name: "", image: "", description: "", category: "popular", coords: "", placeType: "" };
+const EMPTY = { name: "", image: "", description: "", category: "popular", placeCategory: "", coords: "", placeType: "" };
 
 export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
   const [open, setOpen] = useState(false);
@@ -33,6 +33,10 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
       setError("Please choose whether it's an area or a single spot.");
       return;
     }
+    if (!form.placeCategory) {
+      setError("Please pick a category, like cafe, beach or fort.");
+      return;
+    }
     const point = form.coords.trim() ? parseCoords(form.coords) : null;
     if (form.coords.trim() && !point) {
       setError("Location should look like: 26.91, 75.79");
@@ -50,6 +54,7 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
           image: form.image || undefined,
           description: form.description || undefined,
           category: form.category,
+          placeCategory: form.placeCategory,
           placeType: form.placeType,
           ...(point && { lat: point.lat, lng: point.lng }),
         }),
@@ -214,6 +219,8 @@ export default function AddRecommendationForm({ slug, placeName, isLoggedIn }) {
                 <DiscoveryFields
                   placeType={form.placeType}
                   onPlaceType={(placeType) => setForm((p) => ({ ...p, placeType }))}
+                  placeCategory={form.placeCategory}
+                  onPlaceCategory={(placeCategory) => setForm((p) => ({ ...p, placeCategory }))}
                   category={form.category}
                   onCategory={(category) => setForm((p) => ({ ...p, category }))}
                   coords={form.coords}

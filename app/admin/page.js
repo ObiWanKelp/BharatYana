@@ -41,6 +41,7 @@ export default async function AdminPage() {
           image: sub.image,
           description: sub.description,
           category: sub.category || "popular",
+            placeCategory: sub.placeCategory || null,
           placeType: sub.placeType || "area",
           location: sub.location?.coordinates?.length === 2
             ? { lat: sub.location.coordinates[1], lng: sub.location.coordinates[0] }
@@ -63,6 +64,7 @@ export default async function AdminPage() {
               image: attr.image,
               description: attr.description,
           category: attr.category || "popular",
+          placeCategory: attr.placeCategory || null,
           location: attr.location?.coordinates?.length === 2
             ? { lat: attr.location.coordinates[1], lng: attr.location.coordinates[0] }
             : null,
@@ -95,6 +97,7 @@ export default async function AdminPage() {
             label: sub.placeType === "spot" ? "Spot" : "Area",
             placeType: sub.placeType || "area",
             category: sub.category || "popular",
+            placeCategory: sub.placeCategory || null,
             location: loc(sub),
           },
           ...(sub.attractions || [])
@@ -107,6 +110,7 @@ export default async function AdminPage() {
               name: a.name,
               label: `Place in ${sub.name}`,
               category: a.category || "popular",
+              placeCategory: a.placeCategory || null,
               location: loc(a),
             })),
         ]),
@@ -319,6 +323,7 @@ export default async function AdminPage() {
                       subplaceId={item.type === "subplace" ? item._id : item.subplaceId}
                       attractionId={item.type === "subplace" ? undefined : item._id}
                       category={item.category}
+                      placeCategory={item.placeCategory}
                       location={item.location}
                       placeType={item.placeType}
                     />
@@ -385,6 +390,7 @@ export default async function AdminPage() {
                     subplaceId={item.subplaceId}
                     attractionId={item.attractionId}
                     category={item.category}
+                    placeCategory={item.placeCategory}
                     location={item.location}
                     placeType={item.placeType}
                   />

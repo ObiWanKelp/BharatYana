@@ -8,6 +8,7 @@
 // already been through lib/places/visibility.js on the server: a locked rare
 // item only carries `approx` (a stored, randomly offset point), never its
 // real location, so there is nothing exact here to leak.
+import { matchesFilters } from "@/lib/places/placeCategories";
 import { PALETTE as P } from "./brandStyle";
 
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -176,7 +177,7 @@ function addLayers(map) {
  *
  * handlers: onMarker(item), onCluster({ items, center, canSplit, expansionZoom }),
  *           onArea(item), onBackground()
- * Returns { setItems(items, filter), setActive(id), clearSpider(), detach() }.
+ * Returns { setItems(items, filter, type), setActive(id), clearSpider(), detach() }.
  */
 export function attachPlaces(map, handlers = {}, { rareRadiusKm = 20 } = {}) {
   addLayers(map);
@@ -300,13 +301,13 @@ export function attachPlaces(map, handlers = {}, { rareRadiusKm = 20 } = {}) {
     map.on("mouseleave", l, unpointer);
   }
 
-  function setItems(items, filter = "all") {
+  function setItems(items, filter = "all", type = "all") {
     index = new Map();
     const points = [];
     const areas = [];
     const marks = [];
     for (const it of items || []) {
-      if (filter !== "all" && it.category !== filter) continue;
+      if (!matchesFilters(it, filter, type)) continue;
       index.set(it.id, it);
       if (it.locked) {
         if (!it.approx) continue;
